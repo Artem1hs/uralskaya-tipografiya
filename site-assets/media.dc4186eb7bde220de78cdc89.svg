@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" fill="none">
+<defs><pattern id="p" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" stroke="#adb3a4" stroke-width=".6" opacity=".36"/></pattern><filter id="s"><feDropShadow dx="9" dy="14" stdDeviation="11" flood-color="#172018" flood-opacity=".34"/></filter></defs>
+<path fill="#d9dacf" d="M0 0h760v460H0z"/><path fill="url(#p)" d="M0 0h760v460H0z"/>
+<g transform="translate(103 54) rotate(-7 262 175)" filter="url(#s)">
+<path d="M0 8a8 8 0 0 1 8-8h508a8 8 0 0 1 8 8v334a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z" fill="#28362a"/>
+<path d="M2 19h520M2 332h520" stroke="#485543"/>
+<path d="M102 351C120 195 222 65 483 0h41v94C384 99 265 178 251 350z" fill="#b6d96a"/>
+<path d="M282 350c4-83 94-199 242-211v82c-63 9-112 59-116 129z" fill="#6f963e"/>
+<path d="M63 82h132M63 91h88M63 269h82" stroke="#e9efdc" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+<g fill="#cdd3c4" stroke="#a5ad9c" stroke-width="2"><circle cx="18" cy="16" r="5"/><circle cx="506" cy="16" r="5"/><circle cx="18" cy="333" r="5"/><circle cx="506" cy="333" r="5"/></g>
+</g></svg>
