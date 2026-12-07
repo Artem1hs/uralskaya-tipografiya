@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-email-requests>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2889,8 +2889,8 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
    <section class="product-request" id="product-request" aria-labelledby="product-request-title" hidden>
     <h2 id="product-request-title">Оставьте заявку на звонок</h2>
     <p id="product-request-item"></p>
-    <p class="pages-contact-notice">На этой версии сайта отправка заявок и чат недоступны. Свяжитесь с типографией по телефону <a href="tel:+73512252114">+7 (351) 225-21-14</a> или по почте <a href="mailto:2252114@mail.ru">2252114@mail.ru</a>.</p>
- <form id="product-request-form" inert class="ym-disable-submit ym-hide-content" aria-labelledby="product-request-title" aria-describedby="product-request-item" method="post">
+    <p class="pages-contact-notice">Заполните форму и нажмите «Открыть письмо». Отправьте заявку из почтового приложения. Телефон типографии <a href="tel:+73512252114">+7 (351) 225-21-14</a>. <a href="mailto:2252114@mail.ru">2252114@mail.ru</a></p>
+ <form id="product-request-form" class="ym-disable-submit ym-hide-content" aria-labelledby="product-request-title" aria-describedby="product-request-item" method="post">
      <input type="hidden" name="topic">
      <div class="product-request-contacts">
       <label><span class="sr-only">Ваше имя</span><input name="name" autocomplete="name" placeholder="Ваше имя" maxlength="120" required></label>
@@ -2906,7 +2906,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
      </div>
     </div>
      <div class="product-request-actions">
-        <button type="submit" class="button outline" id="product-request-send"><span>Отправить заявку</span></button>
+        <button type="submit" class="button outline" id="product-request-send"><span>Открыть письмо</span></button>
       <button type="button" class="small-link" id="product-request-chat" hidden>Открыть чат</button>
      </div>
      <p id="product-request-status" role="status"></p>
@@ -3039,8 +3039,8 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
    <label id="chat-history-label">Мои заявки <select id="chat-history"></select></label>
    <button class="chat-link" type="button" id="chat-new">Новая заявка</button>
   </nav>
-  <p class="pages-contact-notice">На этой версии сайта отправка заявок и чат недоступны. Свяжитесь с типографией по телефону <a href="tel:+73512252114">+7 (351) 225-21-14</a> или по почте <a href="mailto:2252114@mail.ru">2252114@mail.ru</a>.</p>
- <form id="chat-create-form" inert class="chat-create-form ym-disable-submit" method="post">
+  <p class="pages-contact-notice">Заполните форму и нажмите «Открыть письмо». Отправьте заявку из почтового приложения. Телефон типографии <a href="tel:+73512252114">+7 (351) 225-21-14</a>. <a href="mailto:2252114@mail.ru">2252114@mail.ru</a></p>
+ <form id="chat-create-form" class="chat-create-form ym-disable-submit" method="post">
    <div class="chat-create-fields" id="chat-create-fields" role="region" aria-label="Поля заявки" tabindex="0">
     <label>Имя<input name="name" type="text" autocomplete="name" required maxlength="120" placeholder="Как к вам обращаться"></label>
     <div class="chat-contacts">
@@ -3058,7 +3058,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
       <div><a href="./docs/consent-2026-12-06-v3.html" target="_blank" rel="noopener">Прочитать согласие</a> · <a href="./docs/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></div>
      </div>
     </div>
-    <button type="submit" class="button lime" id="chat-create-send">Отправить заявку <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+    <button type="submit" class="button lime" id="chat-create-send">Открыть письмо <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
     <div class="chat-contact-actions">
      <button type="button" class="button outline" id="chat-callback" aria-haspopup="dialog" aria-controls="chat-callback-dialog">Заказать звонок</button>
      <a class="button outline" href="mailto:2252114@mail.ru">Написать на почту</a>
@@ -3103,8 +3103,8 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
   <h2 id="chat-callback-title">Заказать звонок</h2>
   <button class="icon-button inverse" type="button" data-close aria-label="Закрыть форму звонка"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
  </div>
- <p class="pages-contact-notice">На этой версии сайта отправка заявок и чат недоступны. Свяжитесь с типографией по телефону <a href="tel:+73512252114">+7 (351) 225-21-14</a> или по почте <a href="mailto:2252114@mail.ru">2252114@mail.ru</a>.</p>
- <form id="chat-callback-form" inert class="chat-create-form ym-disable-submit" method="post">
+ <p class="pages-contact-notice">Заполните форму и нажмите «Открыть письмо». Отправьте заявку из почтового приложения. Телефон типографии <a href="tel:+73512252114">+7 (351) 225-21-14</a>. <a href="mailto:2252114@mail.ru">2252114@mail.ru</a></p>
+ <form id="chat-callback-form" class="chat-create-form ym-disable-submit" method="post">
   <div class="chat-create-fields" role="region" aria-label="Поля заявки на звонок" tabindex="0">
    <div class="chat-contacts">
     <label>Телефон<input name="phone" type="tel" autocomplete="tel" autofocus required maxlength="40" placeholder="+7 (___) ___-__-__"></label>
@@ -3122,7 +3122,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
       <div><a href="./docs/consent-2026-12-06-v3.html" target="_blank" rel="noopener">Прочитать согласие</a> · <a href="./docs/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></div>
      </div>
     </div>
-   <button type="submit" class="button lime" id="chat-callback-send">Отправить заявку <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+   <button type="submit" class="button lime" id="chat-callback-send">Открыть письмо <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
   </div>
  </form>
  <p id="chat-callback-status" role="status"></p>
@@ -3155,7 +3155,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
 <script type="application/json" id="services-data">
 {"groups":[{"id":"print","title":"Полиграфия","url":null,"status":200,"items":[{"id":"vizitki","title":"Визитки","url":null,"icon":null,"status":200,"heading":"Визитки","img":"./media/services/vizitki.jpg"},{"id":"leaflets","title":"Листовки","url":null,"icon":null,"status":200,"heading":"Листовки","img":"./media/services/leaflets.jpg"},{"id":"brochures","title":"Буклеты","url":null,"icon":null,"status":200,"heading":"Буклеты","img":"./media/services/brochures.jpg"},{"id":"catalog","title":"Каталоги","url":null,"icon":null,"status":200,"heading":"Каталоги","img":"./media/services/catalog.jpg"},{"id":"forms","title":"Бланки","url":null,"icon":null,"status":200,"heading":"Бланки","img":"./media/services/forms.jpg"},{"id":"folders","title":"Папки","url":null,"icon":null,"status":200,"heading":"Папки","img":"./media/services/folders.jpg"},{"id":"notepads","title":"Блокноты","url":null,"icon":null,"status":200,"heading":"Блокноты","img":"./media/services/notepads.jpg"},{"id":"calendars","title":"Календари","url":null,"icon":null,"status":200,"heading":"Календари","img":"./media/services/calendars.jpg"},{"id":"cards","title":"Открытки","url":null,"icon":null,"status":200,"heading":"Открытки","img":"./media/services/cards.jpg"},{"id":"labels","title":"Этикетки","url":null,"icon":null,"status":200,"heading":"Этикетки","img":"./media/services/labels.jpg"},{"id":"envelopes","title":"Конверты","url":null,"icon":null,"status":200,"heading":"Конверты","img":"./media/services/envelopes.jpg"},{"id":"paperbags","title":"Бумажные пакеты","url":null,"icon":null,"status":200,"heading":"Бумажные пакеты","img":"./media/services/paperbags.jpg"},{"id":"tags","title":"Бирки","url":null,"icon":null,"status":200,"heading":"Бирки","img":"./media/services/tags.jpg"},{"id":"certificates","title":"Удостоверения","url":null,"icon":null,"status":200,"heading":"Удостоверения","img":"./media/services/certificates.jpg"},{"id":"registers","title":"Журналы отчетности","url":null,"icon":null,"status":200,"heading":"Журналы отчетности","img":"./media/services/registers.jpg"},{"id":"boxes","title":"Упаковка / коробки","url":null,"icon":null,"status":200,"heading":"Упаковка / коробки","img":"./media/services/boxes.jpg"}]},{"id":"large","title":"Широкоформатная печать","url":null,"status":200,"items":[{"id":"banners","title":"Баннеры","url":null,"icon":null,"status":200,"heading":"Баннеры","img":null},{"id":"posters","title":"Плакаты","url":null,"icon":null,"status":200,"heading":"Плакаты","img":null},{"id":"stickers","title":"Наклейки","url":null,"icon":null,"status":200,"heading":"Наклейки","img":null},{"id":"display","title":"Мобильные рекламные конструкции","url":null,"icon":null,"status":200,"heading":"Мобильные рекламные конструкции","img":null},{"id":"stands","title":"Стенды","url":null,"icon":null,"status":200,"heading":"Стенды","img":null},{"id":"signs","title":"Таблички","url":null,"icon":null,"status":200,"heading":"Таблички","img":null},{"id":"lightboxes","title":"Световые короба","url":null,"icon":null,"status":200,"heading":"Световые короба","img":null}]},{"id":"finish","title":"Дополнительные услуги","url":null,"status":200,"items":[{"id":"cut","title":"Контурная резка пленки","url":null,"icon":null,"status":200,"heading":"Контурная резка пленки","img":null},{"id":"apparel","title":"Нанесение на одежду","url":null,"icon":null,"status":200,"heading":"Нанесение на одежду","img":null},{"id":"emboss","title":"Тиснение","url":null,"icon":null,"status":200,"heading":"Тиснение","img":null},{"id":"engraving","title":"Гравировка и фрезеровка","url":null,"icon":null,"status":200,"heading":"Гравировка и фрезеровка","img":null}]},{"id":"service","title":"Сервисные услуги","url":null,"status":200,"items":[{"id":"delivery","title":"Доставка","url":null,"icon":null,"status":200,"heading":"Доставка","img":null},{"id":"install","title":"Монтаж и демонтаж","url":null,"icon":null,"status":200,"heading":"Монтаж и демонтаж","img":null}]},{"id":"solution","title":"Комплексные решения","url":null,"status":200,"items":[{"id":"industrial","title":"Производственная сфера","url":null,"icon":null,"status":200,"heading":"Комплексное решение для производственных предприятий и заводов","img":"./media/services/industrial.jpg"},{"id":"food","title":"Бары, рестораны, кафе","url":null,"icon":null,"status":200,"heading":"Бары, рестораны, кафе","img":null},{"id":"health","title":"Медицинские услуги","url":null,"icon":null,"status":200,"heading":"Медицинские услуги","img":null}]}]}
 </script>
-<script src="./chat-client.js?v=b12b33463166"></script>
+<script src="./chat-client.js?v=83d041a7eb44"></script>
 <script>'use strict';
 
 const Catalog=(()=>{

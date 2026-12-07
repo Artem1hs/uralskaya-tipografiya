@@ -4,6 +4,8 @@
   const get = (id) => document.getElementById(id);
   const panel = get('chat-panel');
   const launcher = document.querySelector('.chat-launch');
+  const emailRequests = document.documentElement.hasAttribute('data-email-requests');
+  const requestButtonText = emailRequests ? 'Открыть письмо' : 'Отправить заявку';
   const phoneLayout = window.matchMedia('(max-width: 680px), (pointer: coarse) and (max-height: 500px)');
   const viewport = window.visualViewport;
   const cookieSettings = get('site-cookie-settings');
@@ -168,7 +170,7 @@
   migrateReferences();
   expireSession();
   let references = readReferences();
-  let pendingCreate = loadSession('pending-create', null);
+  let pendingCreate = emailRequests ? null : loadSession('pending-create', null);
   let creating = false;
   let view = { type: 'compose' };
   let pollTimer;
@@ -266,7 +268,7 @@
       createForm.elements[name].readOnly = Boolean(pendingCreate) && (name !== 'phone' || Boolean(pendingCreate.phone));
     }
     createButton.disabled = creating;
-    createButton.firstChild.textContent = creating ? 'Отправляем… ' : 'Отправить заявку ';
+    createButton.firstChild.textContent = creating ? 'Отправляем… ' : `${requestButtonText} `;
   }
 
   function showCompose(title, draft, replace) {
@@ -488,6 +490,21 @@
     return values;
   }
 
+  function openRequestEmail(values, subject, status) {
+    const body = [
+      `Имя: ${values.name}`,
+      `Телефон: ${values.phone}`,
+      values.email && `Эл. почта: ${values.email}`,
+      `Услуга: ${values.topic}`,
+      values.body && `\n${values.body}`,
+    ].filter(Boolean).join('\n').replace(/\r\n?|\n/g, '\r\n');
+    const link = document.createElement('a');
+    link.href = `mailto:2252114@mail.ru?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    link.textContent = 'Открыть письмо ещё раз';
+    status.replaceChildren('Отправьте письмо из почтового приложения. ', link);
+    link.click();
+  }
+
   async function createRequest(form, command) {
     const consent = form.elements.consent_version;
     const ticket = await request('', { data: { ...command, consent_version: consent.checked ? consent.value : null } });
@@ -524,7 +541,7 @@
 
     function renderControls() {
       submit.disabled = submitting;
-      submit.querySelector('span').textContent = submitting ? 'Отправляем…' : 'Отправить заявку';
+      submit.querySelector('span').textContent = submitting ? 'Отправляем…' : requestButtonText;
       for (const name of createTextFields) form.elements[name].readOnly = submitting;
     }
 
@@ -537,6 +554,10 @@
       if (submitting || !selection?.id) return;
       const values = validateCreateForm(form, '');
       if (!values) return;
+      if (emailRequests) {
+        openRequestEmail(values, 'Обратный звонок по товару', status);
+        return;
+      }
 
       const selected = selection;
       const key = pendingKey(selected.id);
@@ -597,7 +618,7 @@
       }
       openConversation.hidden = true;
       status.textContent = '';
-      const pending = id ? loadSession(pendingKey(id), null) : null;
+      const pending = id && !emailRequests ? loadSession(pendingKey(id), null) : null;
       if (pending) {
         for (const name of createTextFields) form.elements[name].value = pending.values[name];
         status.textContent = submitting ? 'Отправляем заявку…' : 'Подтверждение отправки ещё не получено. Нажмите «Отправить заявку», чтобы повторить.';
@@ -629,13 +650,13 @@
     const choices = Array.from(service.children).slice(1);
     topic.append(...choices.map((choice) => choice.cloneNode(true)));
 
-    let pending = loadSession('pending-callback', null);
+    let pending = emailRequests ? null : loadSession('pending-callback', null);
     let submitting = false;
     function renderControls() {
       topic.disabled = Boolean(pending);
       for (const name of createTextFields) form.elements[name].readOnly = Boolean(pending);
       submit.disabled = submitting;
-      submit.firstChild.textContent = submitting ? 'Отправляем… ' : 'Отправить заявку ';
+      submit.firstChild.textContent = submitting ? 'Отправляем… ' : `${requestButtonText} `;
     }
 
     if (pending) {
@@ -659,6 +680,10 @@
       if (!pending) {
         const values = validateCreateForm(form, 'Введите сообщение.');
         if (!values) return;
+        if (emailRequests) {
+          openRequestEmail(values, 'Заявка на обратный звонок', status);
+          return;
+        }
         pending = { ...values, callback: true, token: randomKey() };
         saveSession('pending-callback', pending);
       }
@@ -719,6 +744,10 @@
     if (!pendingCreate || !pendingCreate.phone) {
       const values = validateCreateForm(createForm);
       if (!values) return;
+      if (emailRequests) {
+        openRequestEmail(values, 'Заявка в Уральскую типографию', feedback);
+        return;
+      }
       pendingCreate = pendingCreate
         ? { ...pendingCreate, phone: values.phone }
         : { ...values, token: randomKey() };
