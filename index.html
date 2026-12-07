@@ -468,6 +468,89 @@ main:focus{outline:none}
 </style>
 
 
+<style id="office-map-styles">
+.office-location {
+  margin-block: 22px 0;
+}
+
+#home-location {
+  margin-block: clamp(26px, 3vw, 42px) clamp(30px, 6vw, 76px);
+}
+
+.office-location-card {
+  display: grid;
+  grid-template-columns: minmax(14rem, .7fr) minmax(0, 1.3fr);
+  background: #fbfcf8;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.office-location-copy {
+  align-self: center;
+  padding: clamp(20px, 3vw, 38px);
+}
+
+.office-location-copy h2 {
+  margin-bottom: 10px;
+  font-size: clamp(21px, 2.75vw, 32px);
+  letter-spacing: -.035em;
+  line-height: 1.13;
+}
+
+.office-location-copy p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.office-location-copy .office-location-address {
+  color: var(--ink);
+  font-weight: 750;
+  margin-bottom: 4px;
+}
+
+.office-location-copy .button {
+  margin-top: 16px;
+  text-align: center;
+  white-space: normal;
+}
+
+.office-location-map:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+
+.office-location-map {
+  min-height: 252px;
+  border-left: 1px solid var(--line);
+  background: #eef1e8;
+}
+
+.location-map-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  border: 0;
+}
+
+#contacts-location + .contact-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .office-location-card,
+  #contacts-location + .contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .office-location-map {
+    min-height: 215px;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+</style>
 </head>
 <body id="top" data-page="index" data-offline="true">
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -550,6 +633,22 @@ main:focus{outline:none}
    <details><summary>Как подготовить файл к печати?</summary><p>Для офсета и шелкографии требования различаются. Если не знаете, каким способом будут печатать заказ, сначала отправьте файл менеджеру.</p><div class="faq-links"><a target="_blank" rel="noopener" href="https://2252114.ru/files/images/podgotovkamaketavizitka.jpg">Цифровая и офсетная печать ↗</a><a target="_blank" rel="noopener" href="https://2252114.ru/files/images/podgotovkamaketavizitkishelk.jpg">Шелкотрафарет ↗</a></div></details>
    <details><summary>Можно заказать срочно?</summary><p>Если тираж нужен к конкретному часу, лучше позвонить. Менеджер проверит, есть ли нужный материал и можно ли успеть.</p></details>
    <details><summary>Как получить готовый заказ?</summary><p>Укажите самовывоз или доставку. Для доставки сообщите район, вес и габариты. При весе свыше 25 кг или длине более 1,5 м стоимость может быть выше. Актуальные условия подтвердит менеджер.</p><button type="button" class="small-link" data-item="delivery">Условия доставки</button></details>
+  </div>
+ </section>
+ <section class="wrap office-location" id="home-location" aria-labelledby="home-location-title">
+  <div class="office-location-card">
+   <div class="office-location-copy">
+    <h2 id="home-location-title">Как нас найти</h2>
+    <p class="office-location-address">Челябинск, ул. Каслинская, 1 к1</p>
+    <p>Пн–Пт, 9:00–18:00</p>
+    <a class="button outline" href="https://yandex.ru/maps/?rtext=~55.195372%2C61.389206" target="_blank" rel="noopener noreferrer">Построить маршрут в Яндекс Картах</a>
+   </div>
+   <div class="office-location-map" hidden>
+    <button class="button outline" type="button">Показать карту Яндекса</button>
+    <template>
+     <iframe class="location-map-frame" src="https://yandex.ru/map-widget/v1/?ll=61.389206%2C55.195372&amp;mode=search&amp;oid=107450118240&amp;ol=biz&amp;z=16" title="Уральская типография на Яндекс Картах" referrerpolicy="no-referrer" width="720" height="270"></iframe>
+    </template>
+   </div>
   </div>
  </section>
 </div>
@@ -645,8 +744,23 @@ main:focus{outline:none}
   <div><h1 id="contacts-title">Контакты</h1><p>Свяжитесь с типографией или напишите напрямую менеджеру, который ведёт ваш заказ.</p></div>
   <div class="page-actions"><a class="button lime" href="tel:+73512252114"><svg class="icon"><use href="#i-phone"/></svg> Позвонить</a><button class="button outline" type="button" data-chat>Написать в чат <svg class="icon"><use href="#i-chat"/></svg></button></div>
  </section>
- <section class="wrap contact-grid" aria-label="Адрес и связь">
-  <article class="contact-card office-card"><svg class="icon contact-icon"><use href="#i-pin"/></svg><h2 id="office-title">Офис в Челябинске</h2><p class="contact-primary">ул. Каслинская, 1 к1</p><p>454071, Челябинск</p><a class="button outline" href="https://yandex.ru/maps/?text=Челябинск%2C%20Каслинская%201%20к1" target="_blank" rel="noopener">Построить маршрут <svg class="icon"><use href="#i-up"/></svg></a></article>
+ <section class="wrap office-location" id="contacts-location" aria-labelledby="contacts-location-title">
+  <div class="office-location-card">
+   <div class="office-location-copy">
+    <h2 id="contacts-location-title">Как нас найти</h2>
+    <p class="office-location-address">Челябинск, ул. Каслинская, 1 к1</p>
+    <p>454071, Челябинск</p>
+    <a class="button outline" href="https://yandex.ru/maps/?rtext=~55.195372%2C61.389206" target="_blank" rel="noopener noreferrer">Построить маршрут в Яндекс Картах</a>
+   </div>
+   <div class="office-location-map" hidden>
+    <button class="button outline" type="button">Показать карту Яндекса</button>
+    <template>
+     <iframe class="location-map-frame" src="https://yandex.ru/map-widget/v1/?ll=61.389206%2C55.195372&amp;mode=search&amp;oid=107450118240&amp;ol=biz&amp;z=16" title="Уральская типография на Яндекс Картах" referrerpolicy="no-referrer" width="720" height="270"></iframe>
+    </template>
+   </div>
+  </div>
+ </section>
+ <section class="wrap contact-grid" aria-label="Связь и режим работы">
   <article class="contact-card"><svg class="icon contact-icon"><use href="#i-phone"/></svg><h2>Телефон и почта</h2><a class="contact-primary" href="tel:+73512252114">+7 (351) 225-21-14</a><a href="tel:+73512204480">+7 (351) 220-44-80</a><a href="mailto:2252114@mail.ru">2252114@mail.ru</a></article>
   <article class="contact-card"><svg class="icon contact-icon"><use href="#i-panels"/></svg><h2>Режим работы</h2><p class="contact-primary">Пн–Пт, 9:00–18:00</p><p>Суббота и воскресенье — выходные.</p></article>
  </section>
@@ -1225,6 +1339,15 @@ if(designForm)designForm.addEventListener('submit',e=>{
  });
  openChat('Дизайн',[ 'Здравствуйте! Хочу обсудить дизайн макета.',...lines ].join('\n'),true);
 });
+</script>
+<script id="office-map-loader">
+for (const map of document.querySelectorAll('.office-location-map')) {
+ map.hidden = false;
+ map.querySelector('button').addEventListener('click', () => {
+  map.replaceChildren(map.querySelector('template').content.cloneNode(true));
+  map.querySelector('iframe').focus();
+ });
+}
 </script>
 </body>
 </html>
