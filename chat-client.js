@@ -4,8 +4,7 @@
   const get = (id) => document.getElementById(id);
   const panel = get('chat-panel');
   const launcher = document.querySelector('.chat-launch');
-  const emailRequests = document.documentElement.hasAttribute('data-email-requests');
-  const requestButtonText = emailRequests ? 'Открыть письмо' : 'Отправить заявку';
+  const staticRequests = document.documentElement.hasAttribute('data-static-requests');
   const phoneLayout = window.matchMedia('(max-width: 680px), (pointer: coarse) and (max-height: 500px)');
   const viewport = window.visualViewport;
   const cookieSettings = get('site-cookie-settings');
@@ -49,12 +48,10 @@
 
   function fitPhoneChat() {
     if (!viewport || !phoneLayout.matches || !panel.open) return;
-    panel.style.setProperty('--chat-viewport-height', `${viewport.height}px`);
-    panel.style.setProperty('--chat-viewport-top', `${viewport.offsetTop}px`);
+    panel.style.setProperty('--chat-viewport-height', `${Math.round(viewport.height)}px`);
   }
 
   viewport?.addEventListener('resize', fitPhoneChat);
-  viewport?.addEventListener('scroll', fitPhoneChat);
 
   function load(scope, key, fallback) {
     const fallbackKey = scope + ':' + key;
@@ -170,7 +167,7 @@
   migrateReferences();
   expireSession();
   let references = readReferences();
-  let pendingCreate = emailRequests ? null : loadSession('pending-create', null);
+  let pendingCreate = staticRequests ? null : loadSession('pending-create', null);
   let creating = false;
   let view = { type: 'compose' };
   let pollTimer;
@@ -267,8 +264,8 @@
     for (const name of createTextFields) {
       createForm.elements[name].readOnly = Boolean(pendingCreate) && (name !== 'phone' || Boolean(pendingCreate.phone));
     }
-    createButton.disabled = creating;
-    createButton.firstChild.textContent = creating ? 'Отправляем… ' : `${requestButtonText} `;
+    createButton.disabled = staticRequests || creating;
+    createButton.firstChild.textContent = creating ? 'Отправляем… ' : 'Отправить заявку ';
   }
 
   function showCompose(title, draft, replace) {
@@ -490,21 +487,6 @@
     return values;
   }
 
-  function openRequestEmail(values, subject, status) {
-    const body = [
-      `Имя: ${values.name}`,
-      `Телефон: ${values.phone}`,
-      values.email && `Эл. почта: ${values.email}`,
-      `Услуга: ${values.topic}`,
-      values.body && `\n${values.body}`,
-    ].filter(Boolean).join('\n').replace(/\r\n?|\n/g, '\r\n');
-    const link = document.createElement('a');
-    link.href = `mailto:2252114@mail.ru?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    link.textContent = 'Открыть письмо ещё раз';
-    status.replaceChildren('Отправьте письмо из почтового приложения. ', link);
-    link.click();
-  }
-
   async function createRequest(form, command) {
     const consent = form.elements.consent_version;
     const ticket = await request('', { data: { ...command, consent_version: consent.checked ? consent.value : null } });
@@ -540,8 +522,8 @@
     let submitting = false;
 
     function renderControls() {
-      submit.disabled = submitting;
-      submit.querySelector('span').textContent = submitting ? 'Отправляем…' : requestButtonText;
+      submit.disabled = staticRequests || submitting;
+      submit.querySelector('span').textContent = submitting ? 'Отправляем…' : 'Отправить заявку';
       for (const name of createTextFields) form.elements[name].readOnly = submitting;
     }
 
@@ -551,13 +533,9 @@
     });
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (submitting || !selection?.id) return;
+      if (staticRequests || submitting || !selection?.id) return;
       const values = validateCreateForm(form, '');
       if (!values) return;
-      if (emailRequests) {
-        openRequestEmail(values, 'Обратный звонок по товару', status);
-        return;
-      }
 
       const selected = selection;
       const key = pendingKey(selected.id);
@@ -618,7 +596,7 @@
       }
       openConversation.hidden = true;
       status.textContent = '';
-      const pending = id && !emailRequests ? loadSession(pendingKey(id), null) : null;
+      const pending = id && !staticRequests ? loadSession(pendingKey(id), null) : null;
       if (pending) {
         for (const name of createTextFields) form.elements[name].value = pending.values[name];
         status.textContent = submitting ? 'Отправляем заявку…' : 'Подтверждение отправки ещё не получено. Нажмите «Отправить заявку», чтобы повторить.';
@@ -650,13 +628,13 @@
     const choices = Array.from(service.children).slice(1);
     topic.append(...choices.map((choice) => choice.cloneNode(true)));
 
-    let pending = emailRequests ? null : loadSession('pending-callback', null);
+    let pending = staticRequests ? null : loadSession('pending-callback', null);
     let submitting = false;
     function renderControls() {
       topic.disabled = Boolean(pending);
       for (const name of createTextFields) form.elements[name].readOnly = Boolean(pending);
-      submit.disabled = submitting;
-      submit.firstChild.textContent = submitting ? 'Отправляем… ' : `${requestButtonText} `;
+      submit.disabled = staticRequests || submitting;
+      submit.firstChild.textContent = submitting ? 'Отправляем… ' : 'Отправить заявку ';
     }
 
     if (pending) {
@@ -676,14 +654,10 @@
     });
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (submitting) return;
+      if (staticRequests || submitting) return;
       if (!pending) {
         const values = validateCreateForm(form, 'Введите сообщение.');
         if (!values) return;
-        if (emailRequests) {
-          openRequestEmail(values, 'Заявка на обратный звонок', status);
-          return;
-        }
         pending = { ...values, callback: true, token: randomKey() };
         saveSession('pending-callback', pending);
       }
@@ -740,14 +714,10 @@
 
   createForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (creating) return;
+    if (staticRequests || creating) return;
     if (!pendingCreate || !pendingCreate.phone) {
       const values = validateCreateForm(createForm);
       if (!values) return;
-      if (emailRequests) {
-        openRequestEmail(values, 'Заявка в Уральскую типографию', feedback);
-        return;
-      }
       pendingCreate = pendingCreate
         ? { ...pendingCreate, phone: values.phone }
         : { ...values, token: randomKey() };
