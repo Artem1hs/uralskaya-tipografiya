@@ -799,12 +799,8 @@ html.site-header-hidden {
   white-space: normal;
 }
 
-.office-location-map:not([hidden]) {
-  display: grid;
-  place-items: center;
-}
-
 .office-location-map {
+  display: grid;
   min-height: 252px;
   border-left: 1px solid var(--line);
   background: #eef1e8;
@@ -2603,11 +2599,8 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
     <p>Пн–Пт, 9:00–18:00</p>
     <a class="button outline" href="https://yandex.ru/maps/?rtext=~55.195372%2C61.389206" target="_blank" rel="noopener noreferrer">Построить маршрут в Яндекс Картах</a>
    </div>
-   <div class="office-location-map" hidden>
-    <button class="button outline" type="button">Показать карту Яндекса</button>
-    <template>
-     <iframe class="location-map-frame" src="https://yandex.ru/map-widget/v1/?ll=61.389206%2C55.195372&amp;mode=search&amp;oid=107450118240&amp;ol=biz&amp;z=16" title="Уральская типография на Яндекс Картах" referrerpolicy="no-referrer" width="720" height="270"></iframe>
-    </template>
+   <div class="office-location-map">
+    <iframe class="location-map-frame" src="https://yandex.ru/map-widget/v1/?ll=61.389206%2C55.195372&amp;mode=search&amp;oid=107450118240&amp;ol=biz&amp;z=16" title="Уральская типография на Яндекс Картах" loading="lazy" referrerpolicy="no-referrer" width="720" height="270"></iframe>
    </div>
   </div>
  </section>
@@ -2732,11 +2725,8 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
 
     <a class="button outline" href="https://yandex.ru/maps/?rtext=~55.195372%2C61.389206" target="_blank" rel="noopener noreferrer">Построить маршрут в Яндекс Картах</a>
    </div>
-   <div class="office-location-map" hidden>
-    <button class="button outline" type="button">Показать карту Яндекса</button>
-    <template>
-     <iframe class="location-map-frame" src="https://yandex.ru/map-widget/v1/?ll=61.389206%2C55.195372&amp;mode=search&amp;oid=107450118240&amp;ol=biz&amp;z=16" title="Уральская типография на Яндекс Картах" referrerpolicy="no-referrer" width="720" height="270"></iframe>
-    </template>
+   <div class="office-location-map">
+    <iframe class="location-map-frame" src="https://yandex.ru/map-widget/v1/?ll=61.389206%2C55.195372&amp;mode=search&amp;oid=107450118240&amp;ol=biz&amp;z=16" title="Уральская типография на Яндекс Картах" loading="lazy" referrerpolicy="no-referrer" width="720" height="270"></iframe>
    </div>
   </div>
  </section>
@@ -5257,15 +5247,6 @@ if(designForm)designForm.addEventListener('submit',e=>{
 showStandaloneView();
 window.addEventListener('hashchange',showStandaloneView);
 introduce(q('.footer'));
-</script>
-<script id="office-map-loader">
-for (const map of document.querySelectorAll('.office-location-map')) {
- map.hidden = false;
- map.querySelector('button').addEventListener('click', () => {
-  map.replaceChildren(map.querySelector('template').content.cloneNode(true));
-  map.querySelector('iframe').focus();
- });
-}
 </script>
 </body>
 </html>
