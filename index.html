@@ -697,7 +697,7 @@ html.site-header-hidden {
   gap: 16px;
 }
 
-.site-footer-resources :is(a, .site-footer-company) {
+.site-footer-resources :is(.site-footer-links a, .site-footer-company) {
   color: var(--footer-muted);
   font-size: 13px;
 }
@@ -1501,7 +1501,7 @@ h3 {
   });
 })();
 </script>
-<link rel="stylesheet" href="./chat-client.css">
+<link rel="stylesheet" href="./chat-client.css?v=8c7d37507cb9">
 <style id="product-card-styles">
 img {
   -webkit-user-select: none;
@@ -3032,7 +3032,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
  <div class="chat-head">
   <div class="chat-avatar" aria-hidden="true"><svg class="icon"><use href="#i-chat"/></svg></div>
   <div><h2 id="chat-title">Чат с типографией</h2><p>Уральская типография</p></div>
-  <button class="icon-button inverse" type="button" data-close aria-label="Свернуть окно чата" title="Свернуть окно чата"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  <button class="icon-button inverse" type="button" data-close aria-label="Закрыть чат" title="Закрыть чат"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
  </div>
  <div class="chat-main">
   <nav class="chat-actions" aria-label="Заявки" id="chat-actions" hidden>
@@ -3155,7 +3155,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
 <script type="application/json" id="services-data">
 {"groups":[{"id":"print","title":"Полиграфия","url":null,"status":200,"items":[{"id":"vizitki","title":"Визитки","url":null,"icon":null,"status":200,"heading":"Визитки","img":"./media/services/vizitki.jpg"},{"id":"leaflets","title":"Листовки","url":null,"icon":null,"status":200,"heading":"Листовки","img":"./media/services/leaflets.jpg"},{"id":"brochures","title":"Буклеты","url":null,"icon":null,"status":200,"heading":"Буклеты","img":"./media/services/brochures.jpg"},{"id":"catalog","title":"Каталоги","url":null,"icon":null,"status":200,"heading":"Каталоги","img":"./media/services/catalog.jpg"},{"id":"forms","title":"Бланки","url":null,"icon":null,"status":200,"heading":"Бланки","img":"./media/services/forms.jpg"},{"id":"folders","title":"Папки","url":null,"icon":null,"status":200,"heading":"Папки","img":"./media/services/folders.jpg"},{"id":"notepads","title":"Блокноты","url":null,"icon":null,"status":200,"heading":"Блокноты","img":"./media/services/notepads.jpg"},{"id":"calendars","title":"Календари","url":null,"icon":null,"status":200,"heading":"Календари","img":"./media/services/calendars.jpg"},{"id":"cards","title":"Открытки","url":null,"icon":null,"status":200,"heading":"Открытки","img":"./media/services/cards.jpg"},{"id":"labels","title":"Этикетки","url":null,"icon":null,"status":200,"heading":"Этикетки","img":"./media/services/labels.jpg"},{"id":"envelopes","title":"Конверты","url":null,"icon":null,"status":200,"heading":"Конверты","img":"./media/services/envelopes.jpg"},{"id":"paperbags","title":"Бумажные пакеты","url":null,"icon":null,"status":200,"heading":"Бумажные пакеты","img":"./media/services/paperbags.jpg"},{"id":"tags","title":"Бирки","url":null,"icon":null,"status":200,"heading":"Бирки","img":"./media/services/tags.jpg"},{"id":"certificates","title":"Удостоверения","url":null,"icon":null,"status":200,"heading":"Удостоверения","img":"./media/services/certificates.jpg"},{"id":"registers","title":"Журналы отчетности","url":null,"icon":null,"status":200,"heading":"Журналы отчетности","img":"./media/services/registers.jpg"},{"id":"boxes","title":"Упаковка / коробки","url":null,"icon":null,"status":200,"heading":"Упаковка / коробки","img":"./media/services/boxes.jpg"}]},{"id":"large","title":"Широкоформатная печать","url":null,"status":200,"items":[{"id":"banners","title":"Баннеры","url":null,"icon":null,"status":200,"heading":"Баннеры","img":null},{"id":"posters","title":"Плакаты","url":null,"icon":null,"status":200,"heading":"Плакаты","img":null},{"id":"stickers","title":"Наклейки","url":null,"icon":null,"status":200,"heading":"Наклейки","img":null},{"id":"display","title":"Мобильные рекламные конструкции","url":null,"icon":null,"status":200,"heading":"Мобильные рекламные конструкции","img":null},{"id":"stands","title":"Стенды","url":null,"icon":null,"status":200,"heading":"Стенды","img":null},{"id":"signs","title":"Таблички","url":null,"icon":null,"status":200,"heading":"Таблички","img":null},{"id":"lightboxes","title":"Световые короба","url":null,"icon":null,"status":200,"heading":"Световые короба","img":null}]},{"id":"finish","title":"Дополнительные услуги","url":null,"status":200,"items":[{"id":"cut","title":"Контурная резка пленки","url":null,"icon":null,"status":200,"heading":"Контурная резка пленки","img":null},{"id":"apparel","title":"Нанесение на одежду","url":null,"icon":null,"status":200,"heading":"Нанесение на одежду","img":null},{"id":"emboss","title":"Тиснение","url":null,"icon":null,"status":200,"heading":"Тиснение","img":null},{"id":"engraving","title":"Гравировка и фрезеровка","url":null,"icon":null,"status":200,"heading":"Гравировка и фрезеровка","img":null}]},{"id":"service","title":"Сервисные услуги","url":null,"status":200,"items":[{"id":"delivery","title":"Доставка","url":null,"icon":null,"status":200,"heading":"Доставка","img":null},{"id":"install","title":"Монтаж и демонтаж","url":null,"icon":null,"status":200,"heading":"Монтаж и демонтаж","img":null}]},{"id":"solution","title":"Комплексные решения","url":null,"status":200,"items":[{"id":"industrial","title":"Производственная сфера","url":null,"icon":null,"status":200,"heading":"Комплексное решение для производственных предприятий и заводов","img":"./media/services/industrial.jpg"},{"id":"food","title":"Бары, рестораны, кафе","url":null,"icon":null,"status":200,"heading":"Бары, рестораны, кафе","img":null},{"id":"health","title":"Медицинские услуги","url":null,"icon":null,"status":200,"heading":"Медицинские услуги","img":null}]}]}
 </script>
-<script src="./chat-client.js"></script>
+<script src="./chat-client.js?v=b12b33463166"></script>
 <script>'use strict';
 
 const Catalog=(()=>{

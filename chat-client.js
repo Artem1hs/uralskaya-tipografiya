@@ -4,6 +4,9 @@
   const get = (id) => document.getElementById(id);
   const panel = get('chat-panel');
   const launcher = document.querySelector('.chat-launch');
+  const phoneLayout = window.matchMedia('(max-width: 680px), (pointer: coarse) and (max-height: 500px)');
+  const viewport = window.visualViewport;
+  const cookieSettings = get('site-cookie-settings');
   const createForm = get('chat-create-form');
   const formScroll = get('chat-create-fields');
   const service = createForm.elements.topic;
@@ -33,6 +36,23 @@
   const referencePrefix = 'request:';
   const revisionKey = 'clear-revision';
   const pollDelay = 3500;
+
+  if (cookieSettings && typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(() => {
+      const height = Math.ceil(cookieSettings.getBoundingClientRect().height);
+      launcher.style.setProperty('--chat-cookie-offset', `${height ? height + 8 : 0}px`);
+    });
+    observer.observe(cookieSettings);
+  }
+
+  function fitPhoneChat() {
+    if (!viewport || !phoneLayout.matches || !panel.open) return;
+    panel.style.setProperty('--chat-viewport-height', `${viewport.height}px`);
+    panel.style.setProperty('--chat-viewport-top', `${viewport.offsetTop}px`);
+  }
+
+  viewport?.addEventListener('resize', fitPhoneChat);
+  viewport?.addEventListener('scroll', fitPhoneChat);
 
   function load(scope, key, fallback) {
     const fallbackKey = scope + ':' + key;
@@ -406,6 +426,7 @@
     if (!panel.open) {
       focusBeforeOpen = document.activeElement;
       panel.showModal();
+      fitPhoneChat();
       launcher.setAttribute('aria-expanded', 'true');
       saveSession('open', true);
     }
@@ -827,8 +848,10 @@
   function openNewRequest() {
     showCompose();
     showPanel();
-    const nextField = pendingCreate && !pendingCreate.phone ? createForm.elements.phone : createForm.elements.name;
-    nextField.focus({ preventScroll: true });
+    if (!phoneLayout.matches) {
+      const nextField = pendingCreate && !pendingCreate.phone ? createForm.elements.phone : createForm.elements.name;
+      nextField.focus({ preventScroll: true });
+    }
   }
 
   get('chat-new').addEventListener('click', openNewRequest);
@@ -852,7 +875,8 @@
     stopPolling();
     launcher.setAttribute('aria-expanded', 'false');
     saveSession('open', null);
-    if (focusBeforeOpen instanceof HTMLElement && focusBeforeOpen.getClientRects().length && !panel.contains(focusBeforeOpen)) {
+    if (focusBeforeOpen instanceof HTMLElement && focusBeforeOpen !== document.body
+        && focusBeforeOpen.getClientRects().length && !panel.contains(focusBeforeOpen)) {
       focusBeforeOpen.focus({ preventScroll: true });
     } else launcher.focus({ preventScroll: true });
   });

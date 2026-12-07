@@ -357,3 +357,45 @@
     font-size: 16px;
   }
 }
+
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  .chat-launch {
+    bottom: calc(12px + env(safe-area-inset-bottom) + var(--chat-cookie-offset, 0px));
+  }
+
+  #site-cookie-settings {
+    max-height: calc(100dvh - 84px - env(safe-area-inset-bottom));
+  }
+
+  #chat-panel {
+    position: fixed;
+    inset: var(--chat-viewport-top, 0px) 0 auto;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    height: var(--chat-viewport-height, 100dvh);
+    max-height: none;
+    margin: 0;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
+    transition: none;
+    translate: none;
+  }
+
+  #chat-panel[open] {
+    opacity: 1;
+  }
+
+  #chat-panel .chat-head {
+    padding-top: calc(15px + env(safe-area-inset-top));
+  }
+
+  #chat-panel .chat-head [data-close] {
+    width: 44px;
+    height: 44px;
+  }
+}
