@@ -1425,16 +1425,9 @@ h3 {
     if (settings && previouslyChosen !== (preference !== null)) setSettingsVisible(preference === null);
   }
 
-  function syncCookieDock() {
-    const rect = settings.getBoundingClientRect();
-    const offset = settings.hidden ? 0 : Math.max(0, Math.ceil(window.innerHeight - rect.top) + 8);
-    document.documentElement.style.setProperty('--site-cookie-dock-offset', `${offset}px`);
-  }
-
   function setSettingsVisible(visible) {
     settings.hidden = !visible;
     settingsButton.setAttribute('aria-expanded', String(visible));
-    syncCookieDock();
   }
 
   function chooseAnalytics(allowed) {
@@ -1471,10 +1464,6 @@ h3 {
     settings = document.getElementById('site-cookie-settings');
     settingsButton = document.getElementById('site-cookie-settings-toggle');
     if (!settings || !settingsButton) return;
-    if (typeof ResizeObserver === 'function') {
-      new ResizeObserver(syncCookieDock).observe(settings);
-    }
-    window.addEventListener('resize', syncCookieDock);
     settingsStatus = settings.querySelector('[data-cookie-settings-status]');
     settingsClose = settings.querySelector('[data-close-cookie-settings]');
     const acceptButton = settings.querySelector('[data-accept-analytics]');
@@ -2479,12 +2468,20 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
 :is(#chat-create-send, #chat-callback-send, #product-request-send):disabled { cursor: not-allowed; }
 </style>
 <style id="order-chat-cookie-dock">
-:root { --site-dock-bottom: max(23px, env(safe-area-inset-bottom), var(--site-cookie-dock-offset, 0px)); }
+:root { --site-dock-bottom: max(23px, env(safe-area-inset-bottom)); }
 .chat-launch { bottom: var(--site-dock-bottom); }
 .order-tray { bottom: calc(var(--site-dock-bottom) + 58px); }
-#site-cookie-settings { max-height: calc(100dvh - 140px - env(safe-area-inset-bottom)); }
+#site-cookie-settings { width: min(53rem, calc(100% - 280px - env(safe-area-inset-left))); }
+@media (max-width: 900px), (pointer: coarse) and (max-height: 500px) {
+  #site-cookie-settings {
+    width: calc(100% - 32px);
+    inset-block-end: calc(var(--site-dock-bottom) + 117px);
+    max-height: max(40px, calc(100dvh - var(--site-dock-bottom) - 133px));
+  }
+}
 @media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
-  :root { --site-dock-bottom: max(calc(12px + env(safe-area-inset-bottom)), var(--site-cookie-dock-offset, 0px)); }
+  :root { --site-dock-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  #site-cookie-settings { width: calc(100% - 24px); inset-inline-start: max(12px, env(safe-area-inset-left)); }
 }
 </style>
 </head>
