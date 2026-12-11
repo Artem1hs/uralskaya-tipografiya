@@ -2495,7 +2495,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
  <div class="wrap header-inner">
   <a class="brand" href="#top" aria-label="Уральская типография, главная"><img src="./site-assets/media.2e628cab3477933f682abc50.svg" width="203" height="53" alt="Уральская типография"></a>
   <nav class="nav" id="site-nav" aria-label="Главное меню">
-    <a data-page-link="gifts" href="#view=gifts">Сувениры</a><a data-page-link="services" href="#view=services">Услуги</a><a data-page-link="design" href="#view=design">Дизайн</a><a data-page-link="contacts" href="#view=contacts">Контакты</a>
+    <a data-page-link="gifts" href="#view=gifts">Каталог</a><a data-page-link="services" href="#view=services">Услуги</a><a data-page-link="design" href="#view=design">Дизайн</a><a data-page-link="contacts" href="#view=contacts">Контакты</a>
    <a data-page-link="documents" href="#view=documents">Документы</a>
   </nav>
   <div class="header-actions">
@@ -2515,7 +2515,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
     <div class="hero-actions">
      <a href="#view=services" class="button lime">Выбрать услугу <svg class="icon"><use href="#i-arrow"/></svg></a>
       <div class="hero-catalog-actions">
-      <a href="#view=gifts" class="button outline">Каталог сувениров <svg class="icon"><use href="#i-arrow"/></svg></a>
+      <a href="#view=gifts" class="button outline">Каталог <svg class="icon"><use href="#i-arrow"/></svg></a>
       <button type="button" class="button outline home-search-toggle" id="home-search-toggle"
               aria-label="Поиск по каталогу" title="Поиск по каталогу" aria-controls="home-search-form" aria-expanded="false">
        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -2758,10 +2758,10 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
   <a class="button outline" href="./docs/manufacturing-contract.html" target="_blank" rel="noopener"><svg class="icon"><use href="#i-file"/></svg> Договор на изготовление <svg class="icon"><use href="#i-up"/></svg></a>
  </section>
 </div>
- <div data-view="gifts" data-title="Каталог сувениров — Уральская типография" hidden>
+ <div data-view="gifts" data-title="Каталог — Уральская типография" hidden>
  <section class="catalog wrap gifts-catalog" id="gifts-catalog" aria-labelledby="gifts-title">
   <nav class="gifts-crumbs" id="gifts-crumbs" aria-label="Путь по каталогу" hidden></nav>
-   <div class="section-top"><div><h1 id="gifts-title">Каталог сувениров</h1></div></div>
+   <div class="section-top"><div><h1 id="gifts-title">Каталог</h1></div></div>
   <div class="empty-results" id="gifts-load-status" hidden>
    <p id="gifts-load-message" role="status"></p>
    <button type="button" id="gifts-load-retry" class="button outline" hidden>Повторить загрузку</button>
@@ -2986,9 +2986,9 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
    </div>
    <div class="site-footer-navigation">
     <nav aria-labelledby="footer-catalog-title">
-     <h2 id="footer-catalog-title">Сувениры</h2>
+     <h2 id="footer-catalog-title">Каталог</h2>
      <ul class="site-footer-links">
-      <li><a href="#view=gifts">Каталог сувениров</a></li>
+      <li><a href="#view=gifts">Каталог</a></li>
       <li><a href="#view=gifts&amp;category=korporativnye-podarki">Корпоративные подарки</a></li>
       <li><a href="#view=gifts&amp;category=podarochnye-nabory">Подарочные наборы</a></li>
       <li><a href="#view=gifts&amp;category=upakovka">Упаковка</a></li>
@@ -4020,7 +4020,7 @@ function renderGifts(params) {
  const route = readGiftsRoute(params);
  const category = giftsParents.get(route.category);
  const sub = category?.children.find(child => child.id === route.sub);
-  const title = sub?.title || category?.title || 'Каталог сувениров';
+  const title = sub?.title || category?.title || 'Каталог';
  q('#gifts-title').textContent = title;
  document.title = title + ' — Уральская типография';
  const hasFilters = route.min !== null || route.max !== null || Boolean(route.size || route.dimensions || route.sort);
@@ -4029,7 +4029,7 @@ function renderGifts(params) {
 
  const crumbs = q('#gifts-crumbs');
  crumbs.replaceChildren();
-  if (category) crumbs.append(giftsLink('Сувениры', {...route,category:null,sub:null,product:null}, 'small-link'));
+  if (category) crumbs.append(giftsLink('Каталог', {...route,category:null,sub:null,product:null}, 'small-link'));
  if (sub) crumbs.append(giftsLink(category.title, {...route,sub:null,product:null}, 'small-link'));
  if (category) crumbs.append(giftsNode('span', '', title));
  crumbs.hidden = !category;
@@ -4483,7 +4483,7 @@ function giftBreadcrumbScope(item, route) {
 function renderProductBreadcrumbs(item, giftRoute) {
   const trail = [['Главная', '#top']];
   if (giftRoute) {
-    trail.push(['Сувениры', giftsHash()]);
+    trail.push(['Каталог', giftsHash()]);
     const { category, subcategory } = giftBreadcrumbScope(item, giftRoute);
     if (category) trail.push([category.title, giftsHash({ category: category.id })]);
     if (subcategory) trail.push([subcategory.title, giftsHash({ category: category.id, sub: subcategory.id })]);
