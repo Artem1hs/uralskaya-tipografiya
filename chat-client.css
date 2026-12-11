@@ -3,12 +3,11 @@
   --chat-dock-right: max(16px, env(safe-area-inset-right));
   --chat-dock-bottom: max(16px, env(safe-area-inset-bottom));
   --chat-dock-height: min(580px, 68dvh, calc(100dvh - var(--chat-dock-bottom) - 12px));
-  --chat-dock-cover: calc(var(--chat-dock-height) + var(--chat-dock-bottom));
 }
 
 #chat-panel {
   position: fixed;
-  z-index: 10;
+  z-index: 41;
   inset: auto var(--chat-dock-right) var(--chat-dock-bottom) auto;
   width: var(--chat-dock-width);
   height: var(--chat-dock-height);
@@ -18,36 +17,6 @@
 
 body:has(#chat-panel[open]) .chat-launch {
   visibility: hidden;
-}
-
-@media (min-width: 1280px) {
-  body:has(#chat-panel[open]:not(:modal)) {
-    padding-inline-end: calc(var(--chat-dock-width) + var(--chat-dock-right) + 12px);
-  }
-
-  body:has(#chat-panel[open]:not(:modal)) .order-tray {
-    right: calc(var(--chat-dock-width) + var(--chat-dock-right) + 12px);
-    bottom: var(--chat-dock-bottom);
-  }
-}
-
-@media (width < 1280px) {
-  html:has(#chat-panel[open]:not(:modal)) {
-    scroll-padding-bottom: calc(var(--chat-dock-cover) + 8px);
-  }
-
-  body:has(#chat-panel[open]:not(:modal)) {
-    padding-bottom: var(--chat-dock-cover);
-  }
-
-  body:has(#chat-panel[open]:not(:modal)) .order-tray {
-    bottom: calc(var(--chat-dock-cover) + 8px);
-  }
-
-  body:has(#chat-panel[open]:not(:modal)) #site-cookie-settings {
-    bottom: calc(var(--chat-dock-cover) + 8px);
-    max-height: calc(100dvh - var(--chat-dock-cover) - 24px);
-  }
 }
 
 #chat-callback-dialog {
