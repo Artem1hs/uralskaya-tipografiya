@@ -4596,7 +4596,7 @@ document.addEventListener('click', (event) => {
 
 function updateProductOrderButton() {
   q('#product-add').innerHTML = current && orderLines.some(line => line.id === current.id)
-    ? 'Уже в заказе ' + icon('check') : 'Добавить в заказ ' + icon('plus');
+    ? 'Убрать из заказа ' + icon('close') : 'Добавить в заказ ' + icon('plus');
 }
 
 q('#product-order').addEventListener('click', () => {
@@ -4610,10 +4610,13 @@ q('#product-order').addEventListener('click', () => {
 
 q('#product-add').addEventListener('click', () => {
   if (!current) return;
-  if (!orderLines.some(line => line.id === current.id)) {
+  const index = orderLines.findIndex(line => line.id === current.id);
+  if (index === -1) {
     orderLines.push({ id: current.id, title: orderItemTitle(current), detail: '' });
-    persistBrief();
+  } else {
+    orderLines.splice(index, 1);
   }
+  persistBrief();
   updateProductOrderButton();
 });
 brief.addEventListener('close', updateProductOrderButton);
