@@ -370,6 +370,10 @@ body:has(#chat-panel[open]) .chat-launch {
 }
 
 @media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   .chat-launch {
     bottom: calc(12px + env(safe-area-inset-bottom) + var(--chat-cookie-offset, 0px));
   }
