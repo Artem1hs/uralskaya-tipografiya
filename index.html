@@ -1425,9 +1425,16 @@ h3 {
     if (settings && previouslyChosen !== (preference !== null)) setSettingsVisible(preference === null);
   }
 
+  function syncCookieDock() {
+    const rect = settings.getBoundingClientRect();
+    const offset = settings.hidden ? 0 : Math.max(0, Math.ceil(window.innerHeight - rect.top) + 8);
+    document.documentElement.style.setProperty('--site-cookie-dock-offset', `${offset}px`);
+  }
+
   function setSettingsVisible(visible) {
     settings.hidden = !visible;
     settingsButton.setAttribute('aria-expanded', String(visible));
+    syncCookieDock();
   }
 
   function chooseAnalytics(allowed) {
@@ -1464,6 +1471,10 @@ h3 {
     settings = document.getElementById('site-cookie-settings');
     settingsButton = document.getElementById('site-cookie-settings-toggle');
     if (!settings || !settingsButton) return;
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(syncCookieDock).observe(settings);
+    }
+    window.addEventListener('resize', syncCookieDock);
     settingsStatus = settings.querySelector('[data-cookie-settings-status]');
     settingsClose = settings.querySelector('[data-close-cookie-settings]');
     const acceptButton = settings.querySelector('[data-accept-analytics]');
@@ -2466,6 +2477,15 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
 .pages-contact-notice a { text-decoration: underline; }
 #chat-panel .pages-contact-notice { padding: 0; }
 :is(#chat-create-send, #chat-callback-send, #product-request-send):disabled { cursor: not-allowed; }
+</style>
+<style id="order-chat-cookie-dock">
+:root { --site-dock-bottom: max(23px, env(safe-area-inset-bottom), var(--site-cookie-dock-offset, 0px)); }
+.chat-launch { bottom: var(--site-dock-bottom); }
+.order-tray { bottom: calc(var(--site-dock-bottom) + 58px); }
+#site-cookie-settings { max-height: calc(100dvh - 140px - env(safe-area-inset-bottom)); }
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  :root { --site-dock-bottom: max(calc(12px + env(safe-area-inset-bottom)), var(--site-cookie-dock-offset, 0px)); }
+}
 </style>
 </head>
 <body id="top" data-page="index" data-offline="true">
