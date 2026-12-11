@@ -1,0 +1,51 @@
+.ural-chat-notice[hidden],
+.ural-chat-notice button[hidden],
+html[data-static-requests] #chat-sound-toggle {
+  display: none;
+}
+
+.ural-chat-notice {
+  position: fixed;
+  z-index: 3000;
+  top: max(3.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: auto;
+  left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: min(26rem, calc(100vw - 1.5rem));
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #d7decf;
+  border-radius: 0.75rem;
+  background: #f8faf4;
+  color: #162019;
+  box-shadow: 0 0.5rem 1.75rem #1821172b;
+  font: 600 1rem/1.35 system-ui, sans-serif;
+}
+
+dialog > .ural-chat-notice:not([popover]) {
+  left: 0.75rem;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+}
+
+.ural-chat-notice button {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #cdd8c2;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #162019;
+  cursor: pointer;
+  font: inherit;
+}
+
+.ural-notice-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

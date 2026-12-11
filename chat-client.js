@@ -37,6 +37,8 @@
   const referencePrefix = 'request:';
   const revisionKey = 'clear-revision';
   const pollDelay = 3500;
+  const hiddenPollDelay = 15000;
+  const notifications = staticRequests ? null : window.UralNotifications?.create('customer');
 
   if (cookieSettings && typeof ResizeObserver === 'function') {
     const observer = new ResizeObserver(() => {
@@ -48,10 +50,15 @@
 
   function fitPhoneChat() {
     if (!viewport || !phoneLayout.matches || !panel.open) return;
-    panel.style.setProperty('--chat-viewport-height', `${Math.round(viewport.height)}px`);
+    const keyboardInset = Math.floor(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop));
+    const layout = document.documentElement.style;
+    layout.setProperty('--chat-viewport-height', `${Math.round(viewport.height)}px`);
+    layout.setProperty('--chat-keyboard-inset', `${keyboardInset}px`);
   }
 
   viewport?.addEventListener('resize', fitPhoneChat);
+  viewport?.addEventListener('scroll', fitPhoneChat);
+  window.addEventListener('resize', fitPhoneChat);
 
   function load(scope, key, fallback) {
     const fallbackKey = scope + ':' + key;
@@ -206,6 +213,7 @@
     }
     references = readReferences();
     renderHistory();
+    if (!pollRequest) schedulePoll();
   }
 
   function forget(ref) {
@@ -213,6 +221,7 @@
     if (load('localStorage', key, null)?.token === ref.token) save('localStorage', key, null);
     saveSession('reply-' + ref.id, null);
     saveSession('pending-reply-' + ref.id, null);
+    saveSession('last-manager-message-' + ref.id, null);
     references = readReferences();
     renderHistory();
   }
@@ -283,8 +292,9 @@
     renderCreateControls();
     renderHistory();
     if (pendingCreate && !pendingCreate.phone) setFeedback('Укажите телефон, чтобы завершить отправку заявки.');
-    else if (pendingCreate && !creating) setFeedback('Подтверждение отправки ещё не получено. Нажмите «Отправить заявку», чтобы повторить.');
+    else if (pendingCreate && !creating) setFeedback('Отправка не подтверждена. Нажмите «Отправить заявку» ещё раз.');
     else setFeedback('');
+    schedulePoll();
   }
 
   function startConversation(ref) {
@@ -309,7 +319,7 @@
     reply.setCustomValidity('');
     renderHistory();
     setFeedback('');
-    setConnection(ref ? 'Открываем переписку…' : 'Проверьте личную ссылку на чат. В ней не хватает данных.');
+    setConnection(ref ? 'Открываем переписку…' : 'Ссылка на чат неполная. Проверьте, что скопировали её целиком.');
   }
 
   function pendingReply(ref) {
@@ -380,56 +390,130 @@
     return '/' + encodeURIComponent(ref.id);
   }
 
+  function lastManagerMessageId(ticket) {
+    return ticket.messages.reduce((last, message) => (
+      message.author === 'manager' ? Math.max(last, message.id) : last
+    ), 0);
+  }
+
+  function observeManagerMessages(ref, lastMessageId, revision, prime = false) {
+    if (!notifications || (lastMessageId !== null && !Number.isSafeInteger(lastMessageId))) return;
+    const key = 'last-manager-message-' + ref.id;
+    const previous = loadSession(key, null);
+    const newest = lastMessageId ?? 0;
+    saveSession(key, Math.max(previous ?? 0, newest));
+    if (prime || previous === null || newest <= previous) return;
+    notifications.notify('Новое сообщение от типографии', () => {
+      if (!unchangedRevision(revision)) return;
+      const saved = readReferences().find(({ id, token }) => id === ref.id && token === ref.token);
+      if (!saved) return;
+      if (view.ref?.id !== saved.id || view.ref.token !== saved.token) startConversation(saved);
+      showPanel();
+    });
+  }
+
+  function pollTargets() {
+    const selected = panel.open && view.ref && (!document.hidden || notifications) && !sending.has(view.ref.id)
+      ? view : null;
+    const saved = notifications ? references.filter(({ id, savedAt }) => (
+      id !== selected?.ref.id && !sending.has(id) && recent(savedAt, referenceLifetime)
+    )) : [];
+    return { selected, saved };
+  }
+
   function schedulePoll() {
     clearTimeout(pollTimer);
-    if (panel.open && !document.hidden && view.ref && !sending.has(view.ref.id)) {
-      pollTimer = setTimeout(refreshTicket, pollDelay);
+    if (pollRequest) return;
+    const { selected, saved } = pollTargets();
+    if (selected || saved.length) {
+      pollTimer = setTimeout(refreshTicket, document.hidden ? hiddenPollDelay : pollDelay);
+    }
+  }
+
+  async function refreshSelected(selected, signal, revision) {
+    const { ref } = selected;
+    try {
+      const ticket = await request(ticketPath(ref), { ref, signal });
+      if (signal.aborted || !unchangedRevision(revision)) return;
+      if (!selected.ticket) {
+        remember(ref, revision);
+        if (ticket.status !== 'closed' && pendingReply(ref)) {
+          setFeedback('Отправка не подтверждена. Попробуйте ещё раз.');
+        }
+      }
+      observeManagerMessages(ref, lastManagerMessageId(ticket), revision);
+      renderTicket(ticket);
+    } catch (error) {
+      if (signal.aborted || !unchangedRevision(revision)) return;
+      if ([401, 403, 404].includes(error.status)) {
+        forget(ref);
+        startConversation(null);
+        setConnection('Чат недоступен. Проверьте личную ссылку или создайте новую заявку.');
+        schedulePoll();
+      } else {
+        setConnection('Не удалось обновить переписку. Повторим автоматически.', true);
+      }
+    }
+  }
+
+  async function refreshSaved(saved, signal, revision) {
+    const requests = saved.map(({ id, token }) => ({ id, token }));
+    const { updates } = await request('/updates', { data: { requests }, signal });
+    if (signal.aborted || !unchangedRevision(revision)) return;
+    for (const { id, lastManagerMessageId } of updates) {
+      const sent = saved.find(ref => ref.id === id);
+      const current = references.find(ref => ref.id === id);
+      if (sent && current?.token === sent.token) observeManagerMessages(current, lastManagerMessageId, revision);
     }
   }
 
   async function refreshTicket() {
-    if (!panel.open || !view.ref || sending.has(view.ref.id)) return;
+    const { selected, saved } = pollTargets();
+    if (!selected && !saved.length) return;
     stopPolling();
-    const selected = view;
     const revision = browserRevision;
     const active = new AbortController();
     pollRequest = active;
-    try {
-      const ticket = await request(ticketPath(selected.ref), { ref: selected.ref, signal: active.signal });
-      if (active.signal.aborted || view !== selected || !unchangedRevision(revision)) return;
-      if (!selected.ticket) {
-        remember(selected.ref, revision);
-        if (ticket.status !== 'closed' && pendingReply(selected.ref)) {
-          setFeedback('Подтверждение отправки ещё не получено. Можно повторить отправку.');
-        }
-      }
-      renderTicket(ticket);
-    } catch (error) {
-      if (active.signal.aborted || view !== selected || !unchangedRevision(revision)) return;
-      if ([401, 403, 404].includes(error.status)) {
-        forget(selected.ref);
-        startConversation(null);
-        setConnection('Чат недоступен. Проверьте личную ссылку или создайте новую заявку.');
-      } else {
-        setConnection('Не удалось обновить переписку. Повторим автоматически.', true);
-      }
-    } finally {
-      if (pollRequest === active) {
-        pollRequest = null;
-        schedulePoll();
-      }
+    const jobs = [];
+    if (selected) jobs.push(refreshSelected(selected, active.signal, revision));
+    if (saved.length) jobs.push(refreshSaved(saved, active.signal, revision));
+    await Promise.allSettled(jobs);
+    if (pollRequest === active) {
+      pollRequest = null;
+      schedulePoll();
     }
   }
+
+  function presentPanel() {
+    panel.setAttribute('aria-modal', String(phoneLayout.matches));
+    if (phoneLayout.matches) panel.showModal();
+    else panel.show();
+    fitPhoneChat();
+  }
+
+  function syncPanelMode() {
+    if (!panel.open || panel.matches(':modal') === phoneLayout.matches
+        || document.querySelector('dialog:modal:not(#chat-panel)')) return;
+    const focused = document.activeElement;
+    panel.close();
+    presentPanel();
+    if (focused && panel.contains(focused)) focused.focus({ preventScroll: true });
+  }
+
+  phoneLayout.addEventListener('change', syncPanelMode);
+  document.addEventListener('close', (event) => {
+    if (event.target !== panel) syncPanelMode();
+  }, true);
 
   function showPanel() {
     if (!panel.open) {
       focusBeforeOpen = document.activeElement;
-      panel.showModal();
-      fitPhoneChat();
+      presentPanel();
       launcher.setAttribute('aria-expanded', 'true');
       saveSession('open', true);
     }
     if (view.ref) void refreshTicket();
+    else schedulePoll();
   }
 
   function open(title, draft, replace = false) {
@@ -476,11 +560,11 @@
     const values = createValues(form);
     for (const name of createFields) values[name] = values[name].trim();
     const { name, phone, body } = form.elements;
-    if (!validateText(name, values.name, 'Укажите ваше имя.')
+    if (!validateText(name, values.name, 'Укажите имя.')
         || !validateText(phone, values.phone, 'Укажите телефон.')
         || !validateText(body, values.body, emptyBodyMessage)) return null;
     if (!/^\+?[0-9 ()\u00a0\u202f-]+$/.test(values.phone) || !/^\d{10,15}$/.test(values.phone.replace(/\D/g, ''))) {
-      phone.setCustomValidity('Укажите телефон с 10–15 цифрами.');
+      phone.setCustomValidity('В номере телефона должно быть от 10 до 15 цифр.');
       phone.reportValidity();
       return null;
     }
@@ -489,24 +573,27 @@
 
   async function createRequest(form, command) {
     const consent = form.elements.consent_version;
+    const revision = browserRevision;
     const ticket = await request('', { data: { ...command, consent_version: consent.checked ? consent.value : null } });
     const ref = { id: ticket.id, token: command.token };
     if (!isReference(ref)) throw new Error('Invalid chat reference');
+    if (unchangedRevision(revision)) observeManagerMessages(ref, lastManagerMessageId(ticket), revision, true);
     return { ticket, ref };
   }
 
   function showCreatedRequest(ticket, ref, text) {
+    const focusConversation = panel.open && panel.contains(document.activeElement);
     startConversation(ref);
     renderTicket(ticket, true);
-    if (panel.open) topicHeading.focus({ preventScroll: true });
+    if (focusConversation) topicHeading.focus({ preventScroll: true });
     setFeedback(text);
     schedulePoll();
   }
 
   function writeFailure(error) {
-    if (error.status === 429) return 'Слишком много запросов. Подождите немного и повторите отправку.';
+    if (error.status === 429) return 'Повторите отправку чуть позже.';
     if ([400, 413, 422].includes(error.status)) return error.message || 'Проверьте поля формы и длину сообщения, затем повторите отправку.';
-    return 'Подтверждение отправки ещё не получено. Попробуйте отправить ещё раз.';
+    return 'Отправка не подтверждена. Попробуйте ещё раз.';
   }
 
   function initProductRequestForm() {
@@ -553,7 +640,7 @@
         const { ref } = await createRequest(form, {
           ...values, token,
           topic: ('Обратный звонок — ' + values.topic).slice(0, 120),
-          body: ['Перезвоните, пожалуйста, по позиции «' + values.topic + '».', values.body].filter(Boolean).join('\n\n'),
+          body: [`Перезвоните, пожалуйста.\n${values.topic}`, values.body].filter(Boolean).join('\n\n'),
         });
         if (!unchangedRevision(revision)) return;
         saveSession(key, null);
@@ -599,7 +686,7 @@
       const pending = id && !staticRequests ? loadSession(pendingKey(id), null) : null;
       if (pending) {
         for (const name of createTextFields) form.elements[name].value = pending.values[name];
-        status.textContent = submitting ? 'Отправляем заявку…' : 'Подтверждение отправки ещё не получено. Нажмите «Отправить заявку», чтобы повторить.';
+        status.textContent = submitting ? 'Отправляем заявку…' : 'Отправка не подтверждена. Нажмите «Отправить заявку» ещё раз.';
       }
     }
 
@@ -639,7 +726,7 @@
 
     if (pending) {
       for (const name of createFields) form.elements[name].value = pending[name];
-      status.textContent = 'Подтверждение отправки ещё не получено. Нажмите «Отправить заявку», чтобы повторить.';
+      status.textContent = 'Отправка не подтверждена. Нажмите «Отправить заявку» ещё раз.';
     }
     renderControls();
 
@@ -656,7 +743,7 @@
       event.preventDefault();
       if (staticRequests || submitting) return;
       if (!pending) {
-        const values = validateCreateForm(form, 'Введите сообщение.');
+        const values = validateCreateForm(form, 'Напишите, что нужно обсудить.');
         if (!values) return;
         pending = { ...values, callback: true, token: randomKey() };
         saveSession('pending-callback', pending);
@@ -671,7 +758,7 @@
         pending = null;
         saveSession('pending-callback', null);
         form.reset();
-        const success = 'Заявка на обратный звонок отправлена.';
+        const success = 'Заявка на звонок отправлена. Менеджер перезвонит вам.';
         if (dialog.open) {
           dialog.close();
           status.textContent = '';
@@ -789,6 +876,7 @@
       if (!unchangedRevision(revision)) return;
       saveSession('pending-reply-' + ref.id, null);
       saveSession('reply-' + ref.id, null);
+      observeManagerMessages(ref, lastManagerMessageId(ticket), revision);
       if (view === selected) {
         reply.value = '';
         renderTicket(ticket, true);
@@ -822,7 +910,7 @@
           reply.value = loadSession('reply-' + ref.id, '');
           void refreshTicket();
         }
-      }
+      } else schedulePoll();
     }
   });
 
@@ -869,18 +957,29 @@
   });
 
   refreshButton.addEventListener('click', refreshTicket);
+  panel.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || panel.matches(':modal')) return;
+    event.preventDefault();
+    panel.close();
+  });
   panel.addEventListener('close', () => {
     if (panel.open) return;
     stopPolling();
     launcher.setAttribute('aria-expanded', 'false');
     saveSession('open', null);
+    schedulePoll();
+    const focused = document.activeElement;
+    if (focused && focused !== document.body && !panel.contains(focused)) return;
     if (focusBeforeOpen instanceof HTMLElement && focusBeforeOpen !== document.body
         && focusBeforeOpen.getClientRects().length && !panel.contains(focusBeforeOpen)) {
       focusBeforeOpen.focus({ preventScroll: true });
     } else launcher.focus({ preventScroll: true });
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopPolling();
+    if (document.hidden) {
+      if (notifications) schedulePoll();
+      else stopPolling();
+    }
     else {
       syncClearedDevice();
       expireSession();
@@ -900,6 +999,7 @@
   }
   renderCreateControls();
   renderHistory();
+  notifications?.bindToggle(get('chat-sound-toggle'));
   window.UralPrintChat = { open, setProductRequest: productForm?.select };
 
   function clearDeviceChat(revision) {
@@ -941,6 +1041,7 @@
     } else if (event.key.startsWith(storagePrefix + referencePrefix)) {
       references = readReferences();
       renderHistory();
+      if (!pollRequest) schedulePoll();
     }
   });
   window.addEventListener('pageshow', (event) => {
@@ -949,6 +1050,7 @@
     expireSession();
     references = readReferences();
     renderHistory();
+    void refreshTicket();
   });
   window.setInterval(() => {
     expireSession();
@@ -959,7 +1061,11 @@
   }, 60_000);
   window.addEventListener('hashchange', openChatLink);
   document.addEventListener('DOMContentLoaded', () => {
-    if (openChatLink() || !loadSession('open', false)) return;
+    if (openChatLink()) return;
+    if (!loadSession('open', false)) {
+      schedulePoll();
+      return;
+    }
     const last = loadSession('active', null);
     if (isReference(last)) startConversation(last);
     else showCompose();

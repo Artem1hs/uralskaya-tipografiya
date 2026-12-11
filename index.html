@@ -116,7 +116,7 @@ h2{font-size:clamp(33px,4.1vw,60px);line-height:1.03;letter-spacing:-.038em;font
 .chat-launch{position:fixed;right:25px;bottom:23px;z-index:5;display:flex;align-items:center;gap:9px;padding:0 15px;min-height:51px;font-size:12px;font-weight:800;color:#182416;background:var(--lime);border:1px solid #a3c957;border-radius:100px;box-shadow:0 5px 24px #263e242d;transition:background .2s,transform .2s}
 .chat-launch:hover{transform:translateY(-2px);background:var(--lime-hover)}
 .chat-launch .icon{width:21px;height:21px}
-body:has(dialog[open]){overflow:hidden}
+body:has(dialog:modal){overflow:hidden}
 dialog{padding:0;color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);max-width:calc(100vw - 26px);max-height:calc(100dvh - 32px);margin:auto}
 dialog::backdrop{background:#18221971;backdrop-filter:blur(2px)}
 dialog[open]{animation:show .2s ease-out both}
@@ -314,6 +314,10 @@ main:focus{outline:none}
 .documents{margin-top:37px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .documents h2{width:100%;margin-bottom:6px}
 .documents .button{min-height:40px;font-size:12px;padding-inline:11px;white-space:normal}
+.site-document-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:12px;margin:24px 0 44px}
+.site-document-links>div{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
+.site-document-links a{display:inline-block;padding-block:5px;font-weight:800;text-decoration:underline;text-underline-offset:.2em}
+.site-document-links dd{margin:5px 0 0;color:var(--muted)}
 @media(max-width:850px){.page-heading{display:grid;gap:14px}.manager-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.catalog .section-top{margin-bottom:15px}.catalog h1,.page-heading h1{font-size:clamp(37px,9.9vw,60px)}.page-heading{padding-bottom:17px}.page-heading p{font-size:13px;margin-top:8px}.page-actions .button,.home-services .section-top{display:flex;align-items:center;gap:6px}.home-services .section-top h2{font-size:clamp(23px,6vw,33px)}.order-steps,.contact-grid{grid-template-columns:1fr;gap:6px;margin-top:12px}.order-steps article{display:grid;grid-template-columns:27px 1fr;gap:0 8px}.order-steps .step-no{grid-row:1/4;width:25px;height:25px;margin:0}.order-steps article p,.order-steps article a{grid-column:2}.order-steps article p{margin:4px 0 5px}.direct-call{grid-template-columns:auto 1fr;padding:9px}.direct-call .button{grid-column:2;justify-self:start;font-size:12px;min-height:34px}.managers,.documents{margin-top:25px}.manager-list{grid-template-columns:1fr;gap:5px}}
 
@@ -364,7 +368,7 @@ main:focus{outline:none}
   dialog,dialog:open,.chat-panel:open{animation:none}
   dialog{opacity:0;translate:0 7px;transition:opacity 180ms ease,translate var(--motion-normal) var(--motion-ease),overlay var(--motion-normal) allow-discrete,display var(--motion-normal) allow-discrete}
   dialog:open{opacity:1;translate:0 0}
-  body:has(dialog[open]) dialog:not([open]),body:has(dialog[open]) dialog:not([open])::backdrop{transition:none}
+  body:has(dialog:modal) dialog:not([open]),body:has(dialog:modal) dialog:not([open])::backdrop{transition:none}
   .chat-panel{translate:0 12px}
   dialog::backdrop{opacity:0;transition:opacity 180ms ease,overlay var(--motion-normal) allow-discrete,display var(--motion-normal) allow-discrete}
   dialog:open::backdrop{opacity:1}
@@ -1502,7 +1506,8 @@ h3 {
   });
 })();
 </script>
-<link rel="stylesheet" href="./chat-client.css?v=03710836e23b">
+<link rel="stylesheet" href="./chat-client.css?v=1191b7d7a409">
+<link rel="stylesheet" href="./chat-notifications.css?v=a564e756b764">
 <style id="product-card-styles">
 img {
   -webkit-user-select: none;
@@ -2490,8 +2495,8 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
  <div class="wrap header-inner">
   <a class="brand" href="#top" aria-label="Уральская типография, главная"><img src="./site-assets/media.2e628cab3477933f682abc50.svg" width="203" height="53" alt="Уральская типография"></a>
   <nav class="nav" id="site-nav" aria-label="Главное меню">
-   <a data-page-link="gifts" href="#view=gifts">Каталог</a><a data-page-link="services" href="#view=services">Услуги</a><a data-page-link="design" href="#view=design">Дизайн</a><a data-page-link="contacts" href="#view=contacts">Контакты</a>
-   <a href="./docs/index.html">Документы</a>
+    <a data-page-link="gifts" href="#view=gifts">Сувениры</a><a data-page-link="services" href="#view=services">Услуги</a><a data-page-link="design" href="#view=design">Дизайн</a><a data-page-link="contacts" href="#view=contacts">Контакты</a>
+   <a data-page-link="documents" href="#view=documents">Документы</a>
   </nav>
   <div class="header-actions">
    <button type="button" class="header-order" data-brief aria-label="Мой заказ"><svg class="icon"><use href="#i-layers"/></svg><span>Мой заказ</span><b data-count hidden>0</b></button><a class="header-phone" href="tel:+73512252114">+7 (351) 225-21-14</a>
@@ -2506,11 +2511,11 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
   <div class="hero-inner">
    <div class="hero-copy">
     <h1 id="hero-title">Полиграфия и сувениры на заказ</h1>
-    <p class="hero-description">Печатаем визитки, каталоги и этикетки, оформляем вывески и наносим логотипы на сувениры. Можно заказать дизайн макета и печать вместе.</p>
+     <p class="hero-description">Печатаем визитки, каталоги и этикетки, изготавливаем вывески и наносим логотипы на сувениры. Готовим макеты к печати.</p>
     <div class="hero-actions">
      <a href="#view=services" class="button lime">Выбрать услугу <svg class="icon"><use href="#i-arrow"/></svg></a>
-     <div class="hero-catalog-actions">
-      <a href="#view=gifts" class="button outline">Каталог подарков <svg class="icon"><use href="#i-arrow"/></svg></a>
+      <div class="hero-catalog-actions">
+      <a href="#view=gifts" class="button outline">Каталог сувениров <svg class="icon"><use href="#i-arrow"/></svg></a>
       <button type="button" class="button outline home-search-toggle" id="home-search-toggle"
               aria-label="Поиск по каталогу" title="Поиск по каталогу" aria-controls="home-search-form" aria-expanded="false">
        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -2540,21 +2545,21 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
   <div class="category-grid" id="home-categories" aria-label="Направления типографии"></div>
  </section>
  <section class="wrap page-heading order-heading" id="order" aria-labelledby="order-title">
-  <div><h2 id="order-title">Как заказать</h2><p>Выберите, что нужно изготовить, и опишите задачу. Если тираж, материал или размер пока не знаете, их можно уточнить с менеджером.</p></div>
+   <div><h2 id="order-title">Как заказать</h2><p>Соберите заказ на сайте или напишите менеджеру в чат.</p></div>
   <div class="page-actions"><button type="button" class="button lime" data-brief>Собрать заказ <svg class="icon"><use href="#i-arrow"/></svg></button><button type="button" class="button outline" data-chat>Написать в чат <svg class="icon"><use href="#i-chat"/></svg></button></div>
  </section>
  <section class="wrap order-steps" aria-label="Этапы заказа">
-  <article><span class="step-no">1</span><h3>Выберите, что нужно</h3><p>Добавьте в заказ товары из каталога или услуги типографии. Укажите примерное количество, размер и желаемую дату.</p><a class="small-link" href="#view=services">Перейти к услугам ↗</a></article>
+   <article><span class="step-no">1</span><h3>Добавьте товары или услуги</h3><p>Укажите тираж, размер и желаемый срок. Если ещё выбираете материал или отделку, обсудите их с менеджером.</p><a class="small-link" href="#view=services">Посмотреть услуги ↗</a></article>
   <article><span class="step-no">2</span><h3>Передайте макет</h3><p>Отправьте макет по почте. Если его ещё нет, дизайнеру пригодятся логотип, текст и пример оформления.</p><a class="small-link" href="#faq">Требования к файлам ↓</a></article>
-  <article><span class="step-no">3</span><h3>Уточните детали</h3><p>Согласуйте с менеджером итоговую стоимость, сроки и способ получения: самовывоз или доставка.</p><a class="small-link" href="#view=contacts">Связаться с менеджером ↗</a></article>
+   <article><span class="step-no">3</span><h3>Согласуйте заказ</h3><p>Менеджер подтвердит стоимость и срок. Выберите самовывоз или доставку.</p><a class="small-link" href="#view=contacts">Контакты менеджеров ↗</a></article>
  </section>
- <div class="wrap direct-call"><svg class="icon"><use href="#i-phone"/></svg><div><strong>Можно обсудить заказ по телефону</strong><p>Пн–Пт, 9:00–18:00</p></div><a class="button outline" href="tel:+73512252114">+7 (351) 225-21-14</a></div>
+  <div class="wrap direct-call"><svg class="icon"><use href="#i-phone"/></svg><div><strong>Заказ по телефону</strong><p>Пн–Пт, 9:00–18:00</p></div><a class="button outline" href="tel:+73512252114">+7 (351) 225-21-14</a></div>
  <section class="wrap faq" id="faq" aria-labelledby="faq-title">
   <div class="faq-intro"><h2 id="faq-title">Частые вопросы</h2><p>Подготовка макета, сроки и получение заказа.</p></div>
   <div class="faq-items">
    <details>
     <summary>Как подготовить макет к печати?</summary>
-    <p>Уточните готовый размер изделия и способ печати. Проверьте вылеты под обрез и отступы для текста по инструкции для вашего изделия. Вылеты — это часть фона, которая выходит за линию обреза. Перед тиражом пришлите файл менеджеру на проверку.</p>
+    <p>Уточните размер изделия и способ печати. По инструкции проверьте, насколько фон должен выходить за линию обреза и где можно разместить текст. Перед печатью пришлите файл менеджеру на проверку.</p>
     <div class="faq-links">
      <a href="./docs/print-digital-offset.jpg" target="_blank" rel="noopener">Требования для цифровой и офсетной печати</a>
      <a href="./docs/print-screen.jpg" target="_blank" rel="noopener">Требования для шелкографии</a>
@@ -2562,8 +2567,8 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
     </div>
    </details>
    <details>
-    <summary>Можно ли напечатать срочно?</summary>
-    <p>Позвоните и назовите изделие, тираж, дату и время, к которым нужен заказ. Сообщите, готов ли макет. Менеджер проверит наличие материала, согласует отделку и подтвердит, можно ли успеть.</p>
+    <summary>Как заказать срочную печать?</summary>
+    <p>Позвоните и назовите изделие, тираж, дату и время, к которым нужен заказ. Сообщите, готов ли макет. Менеджер проверит наличие материала и подтвердит срок.</p>
     <div class="faq-links"><a href="tel:+73512252114">Позвонить по номеру +7 (351) 225-21-14</a></div>
    </details>
    <details>
@@ -2573,11 +2578,11 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
    </details>
    <details>
     <summary>Что нужно для расчёта стоимости печати?</summary>
-    <p>Тираж и готовый размер помогут начать расчёт. Если уже определились, укажите материал, цветность, одну или две стороны печати и отделку. Сообщите, нужна ли разработка макета.</p>
+    <p>Укажите тираж и размер готового изделия. Если уже определились, добавьте материал, цветность, отделку и число сторон печати. Сообщите, нужна ли разработка макета.</p>
    </details>
    <details>
     <summary>Как оформить заказ?</summary>
-    <p>Добавьте товары или услуги в заказ. Укажите количество, нужный срок и пожелания, затем отправьте заявку в чат. Готовый макет можно отправить по почте, указав, к какому заказу он относится.</p>
+    <p>Добавьте товары или услуги в «Мой заказ» и укажите количество, срок и пожелания. Нажмите «Подготовить запрос», проверьте сообщение в чате и отправьте его менеджеру. Готовый макет можно прислать по почте с указанием заказа.</p>
     <div class="faq-links">
      <button type="button" class="small-link" data-brief>Собрать заказ</button>
      <a href="mailto:2252114@mail.ru">Отправить файл по почте</a>
@@ -2625,7 +2630,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
   <noscript><p>Включите JavaScript, чтобы пользоваться каталогом и чатом, или позвоните нам по номеру +7 (351) 225-21-14.</p></noscript>
   <div class="catalog-bottom">
    <button id="more" class="button outline" type="button">Все услуги <svg class="icon"><use href="#i-down"/></svg></button>
-   <button class="button text-button" type="button" data-brief>Не знаю, что выбрать <svg class="icon"><use href="#i-up"/></svg></button>
+    <button class="button text-button" type="button" data-brief>Описать задачу <svg class="icon"><use href="#i-up"/></svg></button>
   </div>
  </section>
 </div>
@@ -2633,34 +2638,34 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
 <section class="wrap design-hero" aria-labelledby="design-title">
   <div class="design-intro">
    <h1 id="design-title">Дизайн</h1>
-   <p>Разрабатываем и дорабатываем макеты для полиграфии, наружной рекламы и брендированной продукции. Можно прийти с техзаданием, идеей или готовым файлом, который нужно поправить.</p>
+    <p>Делаем макеты для полиграфии, наружной рекламы и сувениров. Можем начать с вашей идеи или подготовить к печати готовый файл.</p>
    <div class="page-actions"><a class="button lime" href="#view=design&section=design-request">Заказать дизайн <svg class="icon"><use href="#i-arrow"/></svg></a><a class="button outline" href="#view=design&section=design-works">Смотреть примеры <svg class="icon"><use href="#i-down"/></svg></a></div>
   </div>
   <figure class="design-hero-image"><img src="./site-assets/media.726104a9074cb37168105cd7.jpg" alt="Графический дизайнер за рабочим столом" width="960" height="705" loading="lazy"></figure>
  </section>
  <ul class="wrap proof design-proof" aria-label="Услуги дизайна">
-  <li><svg class="icon"><use href="#i-file"/></svg><span>Профессиональный дизайнер</span></li>
-  <li><svg class="icon"><use href="#i-grid"/></svg><span>Творческий подход</span></li>
+   <li><svg class="icon"><use href="#i-file"/></svg><span>Макеты по техзаданию</span></li>
+   <li><svg class="icon"><use href="#i-grid"/></svg><span>Проверка файлов перед печатью</span></li>
   <li><svg class="icon"><use href="#i-gift"/></svg><span>Скидка для постоянных клиентов</span></li>
  </ul>
  <section class="wrap design-services" id="design-services" aria-labelledby="design-services-title">
-  <div class="section-top"><div><h2 id="design-services-title">Что можно заказать</h2></div></div>
+  <div class="section-top"><div><h2 id="design-services-title">Услуги дизайна</h2></div></div>
   <div class="design-service-grid">
    <article class="design-panel" id="design-print-layouts">
     <h3>Дизайн полиграфии</h3>
     <p>Готовим макеты визиток, листовок, буклетов, каталогов и упаковки.</p>
    </article>
    <article class="design-panel" id="design-outdoor-layouts">
-    <h3>Наружная реклама</h3>
-    <p>Разрабатываем макеты баннеров, плакатов, вывесок и наклеек под нужный формат.</p>
+    <h3>Макеты для наружной рекламы</h3>
+    <p>Делаем макеты баннеров, плакатов, вывесок и наклеек с учётом размеров.</p>
    </article>
    <article class="design-panel" id="design-gift-layouts">
-    <h3>Сувениры с логотипом</h3>
-    <p>Готовим макет нанесения логотипа или изображения на сувениры и текстиль.</p>
+    <h3>Макеты для сувениров</h3>
+    <p>Готовим файлы для нанесения логотипов и изображений на сувениры и текстиль.</p>
    </article>
    <article class="design-panel" id="design-layout-edits">
     <h3>Доработка макетов</h3>
-    <p>Вносим изменения в готовый файл и подготавливаем его к печати с учётом размера и материала.</p>
+    <p>Правим готовые файлы и подгоняем макет под размер изделия и требования печати.</p>
    </article>
   </div>
  </section>
@@ -2672,13 +2677,13 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
     <li>Логотип или товарный знак.</li>
     <li>Материалы фирменного стиля и брендбук компании.</li>
     <li>Фирменные цвета: значения или файл с палитрой.</li>
-    <li>Примеры оформления, которое вам нравится.</li>
+     <li>Примеры оформления, которые вам нравятся.</li>
     <li>Фотографии, иллюстрации и шрифты, которые нужно использовать.</li>
    </ul>
    <a class="small-link" href="mailto:2252114@mail.ru">Отправить материалы на 2252114@mail.ru ↗</a>
   </article>
   <article class="design-panel" id="design-brief" aria-labelledby="design-brief-title">
-   <h2 id="design-brief-title">Что указать в брифе</h2>
+    <h2 id="design-brief-title">Что указать в заявке</h2>
    <p>Заполните то, что уже знаете. Остальное можно уточнить с дизайнером.</p>
    <dl class="design-brief-list">
     <div><dt>Продукция</dt><dd>Например, баннер, наклейка, визитка или листовка.</dd></div>
@@ -2686,14 +2691,14 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
     <div><dt>Материал</dt><dd>Бумага, баннерное полотно, плёнка или другой носитель.</dd></div>
     <div><dt>Объём работы</dt><dd>Разработка с нуля по ТЗ, оформление по вашей идее или доработка готового макета.</dd></div>
     <div><dt>Содержание</dt><dd>Текст, изображения, контакты и пожелания по фону.</dd></div>
-    <div><dt>Обязательные элементы</dt><dd>Что нельзя убрать из макета или оставить за рамками.</dd></div>
-    <div><dt>Палитра</dt><dd>Какие цвета подходят, какие не подходят и есть ли ограничение по их количеству.</dd></div>
+     <div><dt>Обязательные элементы</dt><dd>Например, реквизиты, маркировка или QR-код.</dd></div>
+     <div><dt>Цвета</dt><dd>Какие цвета использовать и есть ли ограничения по их количеству.</dd></div>
    </dl>
   </article>
  </section>
  <section class="wrap design-works" id="design-works" aria-labelledby="design-works-title">
   <div class="section-top"><div><h2 id="design-works-title">Примеры оформления</h2></div><a class="small-link" href="./docs/example-print-layout.pdf" target="_blank" rel="noopener">Пример макета А6 (PDF)</a></div>
-  <p class="design-gallery-note">Макеты для ориентира по стилю, не портфолио заказов типографии.</p>
+   <p class="design-gallery-note">Примеры сочетаний цветов, шрифтов и компоновки.</p>
   <div class="design-gallery">
    <button class="sample-card" type="button" data-gallery-image aria-label="Открыть пример: монохромные визитки" aria-haspopup="dialog"><img src="./site-assets/media.f9289430544d5c58488b33e0.jpg" alt="Монохромные визитки на розовом фоне" width="960" height="625" loading="lazy"><span>Монохромные визитки <svg class="icon"><use href="#i-up"/></svg></span></button>
    <button class="sample-card" type="button" data-gallery-image aria-label="Открыть пример: пастельная полиграфия" aria-haspopup="dialog"><img src="./site-assets/media.350e84b8f256de79c1cc7c5e.jpg" alt="Стопка пастельных розовых карточек на голубом фоне" width="960" height="625" loading="lazy"><span>Пастельная полиграфия <svg class="icon"><use href="#i-up"/></svg></span></button>
@@ -2701,7 +2706,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
   </div>
  </section>
  <section class="wrap design-request" id="design-request" aria-labelledby="design-request-title">
-  <div class="design-request-intro"><h2 id="design-request-title">Обсудим ваш макет</h2><p>Опишите задачу в нескольких словах. Отправьте запрос в чат, чтобы обсудить его с менеджером.</p><a class="small-link" href="tel:+73512252114">+7 (351) 225-21-14</a><a class="small-link" href="mailto:2252114@mail.ru">2252114@mail.ru</a></div>
+   <div class="design-request-intro"><h2 id="design-request-title">Заявка на дизайн</h2><p>Опишите задачу в нескольких словах. Отправьте запрос в чат, чтобы обсудить его с менеджером.</p><a class="small-link" href="tel:+73512252114">+7 (351) 225-21-14</a><a class="small-link" href="mailto:2252114@mail.ru">2252114@mail.ru</a></div>
   <form class="design-form" id="design-form">
    <div class="design-form-fields"><label>Что нужно оформить<input name="product" placeholder="Например, меню для кафе" maxlength="180"></label>
     <label>Какая помощь нужна<select name="scope"><option value="">Выберите вариант</option><option>Разработать с нуля</option><option>Оформить по моей идее</option><option>Доработать готовый макет</option></select></label></div>
@@ -2753,10 +2758,10 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
   <a class="button outline" href="./docs/manufacturing-contract.html" target="_blank" rel="noopener"><svg class="icon"><use href="#i-file"/></svg> Договор на изготовление <svg class="icon"><use href="#i-up"/></svg></a>
  </section>
 </div>
-<div data-view="gifts" data-title="Каталог — Уральская типография" hidden>
+ <div data-view="gifts" data-title="Каталог сувениров — Уральская типография" hidden>
  <section class="catalog wrap gifts-catalog" id="gifts-catalog" aria-labelledby="gifts-title">
   <nav class="gifts-crumbs" id="gifts-crumbs" aria-label="Путь по каталогу" hidden></nav>
-  <div class="section-top"><div><h1 id="gifts-title">Каталог</h1></div></div>
+   <div class="section-top"><div><h1 id="gifts-title">Каталог сувениров</h1></div></div>
   <div class="empty-results" id="gifts-load-status" hidden>
    <p id="gifts-load-message" role="status"></p>
    <button type="button" id="gifts-load-retry" class="button outline" hidden>Повторить загрузку</button>
@@ -2802,7 +2807,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
    <div class="empty-results" id="gifts-empty" hidden><p id="gifts-empty-text"></p></div>
   </div>
   <section class="gifts-recommendations" id="gifts-recommendations" aria-labelledby="gifts-recommendations-title" hidden>
-   <h3 id="gifts-recommendations-title">Вам могут быть интересны</h3>
+   <h3 id="gifts-recommendations-title">Другие товары</h3>
    <div class="card-grid" id="gifts-recommendation-cards"></div>
   </section>
  </section>
@@ -2861,7 +2866,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
        </div>
       </div>
       <section id="product-variants" aria-labelledby="product-variants-title" hidden>
-       <h2 id="product-variants-title">Варианты модели</h2>
+       <h2 id="product-variants-title">Варианты</h2>
        <div id="product-variant-links" class="product-variant-list"></div>
       </section>
       <section id="product-characteristics" aria-labelledby="product-characteristics-title" hidden>
@@ -2880,7 +2885,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
     </section>
    </article>
    <section class="gifts-recommendations" id="product-recommendations" aria-labelledby="product-recommendations-title" hidden>
-    <h2 id="product-recommendations-title">Вам также могут понравиться</h2>
+    <h2 id="product-recommendations-title">Похожие товары</h2>
     <div class="card-grid"></div>
     <div class="empty-results" id="product-recommendations-load" hidden>
      <p id="product-recommendations-message" role="status"></p>
@@ -2888,9 +2893,9 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
     </div>
    </section>
    <section class="product-request" id="product-request" aria-labelledby="product-request-title" hidden>
-    <h2 id="product-request-title">Оставьте заявку на звонок</h2>
+    <h2 id="product-request-title">Заказать звонок</h2>
     <p id="product-request-item"></p>
-    <p class="pages-contact-notice">Отправка заявок с этой страницы пока недоступна. Телефон типографии <a href="tel:+73512252114">+7 (351) 225-21-14</a>.</p>
+    <p class="pages-contact-notice">Отправка заявок с этой страницы пока недоступна. Телефон типографии <a href="tel:+73512252114">+7 (351) 225-21-14</a>. <a href="https://ural-print-studio-demo-261116.matgandon022.chatgpt.site/">Открыть рабочий чат</a>.</p>
  <form id="product-request-form" class="ym-disable-submit ym-hide-content" aria-labelledby="product-request-title" aria-describedby="product-request-item" method="post">
      <input type="hidden" name="topic">
      <div class="product-request-contacts">
@@ -2898,12 +2903,12 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
       <label><span class="sr-only">Ваш телефон</span><input name="phone" type="tel" autocomplete="tel" placeholder="Ваш телефон" maxlength="40" required></label>
       <label><span class="sr-only">Эл. почта (необязательно)</span><input name="email" type="email" autocomplete="email" placeholder="Эл. почта" maxlength="254"></label>
      </div>
-     <label><span class="sr-only">Комментарий (необязательно)</span><textarea name="body" placeholder="Оставьте сообщение" rows="2" maxlength="10000"></textarea></label>
+     <label><span class="sr-only">Комментарий (необязательно)</span><textarea name="body" placeholder="Тираж, сроки или другие детали" rows="2" maxlength="10000"></textarea></label>
        <div class="request-consent">
-     <input id="product-request-consent" name="consent_version" type="checkbox" value="2026-12-06-v3" required>
+     <input id="product-request-consent" name="consent_version" type="checkbox" value="2026-12-09" required>
      <div>
       <label for="product-request-consent">Даю согласие на обработку персональных данных для ответа на заявку.</label>
-      <div><a href="./docs/consent-2026-12-06-v3.html" target="_blank" rel="noopener">Прочитать согласие</a> · <a href="./docs/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></div>
+      <div><a href="./docs/consent-2026-12-09.html" target="_blank" rel="noopener">Прочитать согласие</a> · <a href="./docs/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></div>
      </div>
     </div>
      <div class="product-request-actions">
@@ -2928,6 +2933,35 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
   <span id="product-viewer-count" class="product-photo-count" aria-live="polite" hidden></span>
  </div>
 </dialog>
+<section data-view="documents" data-title="Документы — Уральская типография" hidden>
+ <header class="wrap page-heading">
+  <div><h1>Документы</h1><p>Документы открываются в новой вкладке.</p></div>
+ </header>
+ <div class="wrap">
+  <dl class="site-document-links">
+          <div>
+            <dt><a href="./docs/privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a></dt>
+            <dd>Какие данные получает типография, как их использует и куда обращаться по поводу обработки.</dd>
+          </div>
+          <div>
+            <dt><a href="./docs/cookies.html" target="_blank" rel="noopener">Политика использования cookies</a></dt>
+            <dd>Что сайт хранит в браузере и как изменить выбор по аналитике.</dd>
+          </div>
+          <div>
+            <dt><a href="./docs/consent-2026-12-09.html" target="_blank" rel="noopener">Согласие на обработку персональных данных</a></dt>
+            <dd>Полный текст отдельного согласия, которое можно прочитать до отправки заявки.</dd>
+          </div>
+          <div>
+            <dt><a href="./docs/company-details.html" target="_blank" rel="noopener">Реквизиты</a></dt>
+            <dd>Данные компании и карточка организации в PDF.</dd>
+          </div>
+          <div>
+            <dt><a href="./docs/manufacturing-contract.html" target="_blank" rel="noopener">Шаблон договора</a></dt>
+            <dd>Информация о шаблоне и исходный файл PDF.</dd>
+          </div>
+        </dl>
+ </div>
+</section>
 </main>
 <footer class="footer" id="site-footer">
  <div class="wrap">
@@ -2952,9 +2986,9 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
    </div>
    <div class="site-footer-navigation">
     <nav aria-labelledby="footer-catalog-title">
-     <h2 id="footer-catalog-title">Каталог</h2>
+     <h2 id="footer-catalog-title">Сувениры</h2>
      <ul class="site-footer-links">
-      <li><a href="#view=gifts">Все товары</a></li>
+      <li><a href="#view=gifts">Каталог сувениров</a></li>
       <li><a href="#view=gifts&amp;category=korporativnye-podarki">Корпоративные подарки</a></li>
       <li><a href="#view=gifts&amp;category=podarochnye-nabory">Подарочные наборы</a></li>
       <li><a href="#view=gifts&amp;category=upakovka">Упаковка</a></li>
@@ -2970,17 +3004,17 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
       <li><a href="#view=services&amp;group=print">Полиграфия</a></li>
       <li><a href="#view=services&amp;group=large">Широкоформатная печать</a></li>
       <li><a href="#view=services&amp;group=finish">Дополнительные услуги</a></li>
-      <li><a href="#view=services&amp;group=service">Сервисные услуги</a></li>
-      <li><a href="#view=services&amp;group=solution">Комплексные решения</a></li>
+      <li><a href="#view=services&amp;group=service">Дизайн, доставка и монтаж</a></li>
+      <li><a href="#view=services&amp;group=solution">Печать для бизнеса</a></li>
      </ul>
     </nav>
     <nav class="site-footer-design" aria-labelledby="footer-design-title">
      <h2 id="footer-design-title">Дизайн</h2>
      <ul class="site-footer-links">
-      <li><a href="#view=design">Все услуги дизайна</a></li>
+      <li><a href="#view=design">Услуги дизайна</a></li>
       <li><a href="#view=design&amp;section=design-print-layouts">Дизайн полиграфии</a></li>
-      <li><a href="#view=design&amp;section=design-outdoor-layouts">Наружная реклама</a></li>
-      <li><a href="#view=design&amp;section=design-gift-layouts">Сувениры с логотипом</a></li>
+      <li><a href="#view=design&amp;section=design-outdoor-layouts">Макеты для наружной рекламы</a></li>
+      <li><a href="#view=design&amp;section=design-gift-layouts">Макеты для сувениров</a></li>
       <li><a href="#view=design&amp;section=design-layout-edits">Доработка макетов</a></li>
       <li><a href="#view=design&amp;section=design-works">Примеры оформления</a></li>
       <li><a href="#view=design&amp;section=design-request">Заказать дизайн</a></li>
@@ -2989,11 +3023,11 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
    </div>
    <div class="site-footer-resources">
     <nav aria-labelledby="footer-documents-title">
-     <h2 id="footer-documents-title"><a href="./docs/index.html">Документы</a></h2>
+     <h2 id="footer-documents-title"><a href="#view=documents">Документы</a></h2>
      <ul class="site-footer-links">
       <li><a href="./docs/privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a></li>
       <li><a href="./docs/cookies.html" target="_blank" rel="noopener">Политика использования cookie</a></li>
-      <li><a href="./docs/consent-2026-12-06-v3.html" target="_blank" rel="noopener">Согласие на обработку данных</a></li>
+      <li><a href="./docs/consent-2026-12-09.html" target="_blank" rel="noopener">Согласие на обработку данных</a></li>
       <li><button type="button" id="site-cookie-settings-toggle" aria-controls="site-cookie-settings" aria-expanded="false" hidden>Настройки cookie</button></li>
       <li><a href="./docs/company-details.html" target="_blank" rel="noopener">Реквизиты</a></li>
       <li><a href="./docs/manufacturing-contract.html" target="_blank" rel="noopener">Шаблон договора</a></li>
@@ -3005,7 +3039,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
       <li><a href="#view=index&amp;section=order">Как заказать</a></li>
       <li><a href="#view=index&amp;section=faq">Частые вопросы</a></li>
       <li><a href="#view=contacts&amp;section=contacts-location">Как нас найти</a></li>
-      <li><a href="#view=contacts">Все контакты</a></li>
+      <li><a href="#view=contacts">Контакты</a></li>
      </ul>
     </nav>
     <p class="site-footer-company">ООО «Уральская типография»</p>
@@ -3017,8 +3051,8 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
   <div class="site-cookie-copy">
    <h2 id="site-cookie-settings-title" tabindex="-1">Файлы cookie</h2>
    <p data-live-analytics-info hidden>Технические cookie помогают сайту и чату работать. Кнопка «Принять» даёт ООО «Уральская типография» согласие на использование аналитических cookie и передачу данных о посещении и устройстве в Яндекс Метрику для оценки работы сайта.</p>
-   <p data-preview-analytics-info hidden>Технические cookie помогают сайту и чату работать. Выбор по аналитике можно сохранить в браузере. В локальной версии Метрика отключена.</p>
-   <a href="./docs/cookies.html" target="_blank" rel="noopener">Прочитать политику cookies</a>
+   <p data-preview-analytics-info hidden>Технические cookie помогают сайту и чату работать. Аналитика сейчас отключена. Ваш выбор сохраняется в браузере.</p>
+   <a href="./docs/cookies.html" target="_blank" rel="noopener">Политика использования cookie</a>
    <p class="site-cookie-status" data-cookie-settings-status role="status"></p>
   </div>
   <div class="site-cookie-actions">
@@ -3033,7 +3067,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
  <div class="chat-head">
   <div class="chat-avatar" aria-hidden="true"><svg class="icon"><use href="#i-chat"/></svg></div>
   <div><h2 id="chat-title">Чат с типографией</h2><p>Уральская типография</p></div>
-  <button class="icon-button inverse" type="button" data-close aria-label="Закрыть чат" title="Закрыть чат"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  <button class="icon-button inverse" type="button" data-close aria-label="Свернуть чат" title="Свернуть чат"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
  </div>
  <div class="chat-main">
   <nav class="chat-actions" aria-label="Заявки" id="chat-actions" hidden>
@@ -3042,21 +3076,21 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
   </nav>
   <form id="chat-create-form" class="chat-create-form ym-disable-submit" method="post">
    <div class="chat-create-fields" id="chat-create-fields" role="region" aria-label="Поля заявки" tabindex="0">
-    <p class="pages-contact-notice">Отправка заявок с этой страницы пока недоступна. Телефон типографии <a href="tel:+73512252114">+7 (351) 225-21-14</a>.</p>
-    <label>Имя<input name="name" type="text" autocomplete="name" required maxlength="120" placeholder="Как к вам обращаться"></label>
+    <p class="pages-contact-notice">Отправка заявок с этой страницы пока недоступна. Телефон типографии <a href="tel:+73512252114">+7 (351) 225-21-14</a>. <a href="https://ural-print-studio-demo-261116.matgandon022.chatgpt.site/">Открыть рабочий чат</a>.</p>
+    <label>Имя<input name="name" type="text" autocomplete="name" required maxlength="120"></label>
     <div class="chat-contacts">
      <label>Телефон<input name="phone" type="tel" autocomplete="tel" required maxlength="40" placeholder="+7 (___) ___-__-__"></label>
-     <label>Эл. почта (необязательно)<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="name@example.ru"></label>
+     <label>Почта (необязательно)<input name="email" type="email" autocomplete="email" maxlength="254"></label>
     </div>
     <label>Услуга<select name="topic" required><option value="">Выберите услугу</option></select></label>
     <label>Сообщение<textarea name="body" rows="4" maxlength="12000" required placeholder="Укажите тираж, размер и желаемый срок"></textarea></label>
    </div>
    <div class="chat-create-submit">
     <div class="request-consent">
-     <input id="chat-create-consent" name="consent_version" type="checkbox" value="2026-12-06-v3" required>
+     <input id="chat-create-consent" name="consent_version" type="checkbox" value="2026-12-09" required>
      <div>
       <label for="chat-create-consent">Даю согласие на обработку персональных данных для ответа на заявку.</label>
-      <div><a href="./docs/consent-2026-12-06-v3.html" target="_blank" rel="noopener">Прочитать согласие</a> · <a href="./docs/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></div>
+      <div><a href="./docs/consent-2026-12-09.html" target="_blank" rel="noopener">Прочитать согласие</a> · <a href="./docs/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></div>
      </div>
     </div>
     <button type="submit" class="button lime" id="chat-create-send" disabled>Отправить заявку <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
@@ -3093,6 +3127,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
    <p id="chat-status" role="status"></p>
    <div class="chat-footer-actions">
     <a class="chat-footer-policy" href="./docs/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a>
+    <button class="chat-link" id="chat-sound-toggle" type="button" aria-pressed="true">Звук включён</button>
     <button class="chat-link" id="chat-clear-device" type="button">Очистить данные чата в браузере</button>
    </div>
   </div>
@@ -3104,23 +3139,23 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
   <h2 id="chat-callback-title">Заказать звонок</h2>
   <button class="icon-button inverse" type="button" data-close aria-label="Закрыть форму звонка"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
  </div>
- <p class="pages-contact-notice">Отправка заявок с этой страницы пока недоступна. Телефон типографии <a href="tel:+73512252114">+7 (351) 225-21-14</a>.</p>
+ <p class="pages-contact-notice">Отправка заявок с этой страницы пока недоступна. Телефон типографии <a href="tel:+73512252114">+7 (351) 225-21-14</a>. <a href="https://ural-print-studio-demo-261116.matgandon022.chatgpt.site/">Открыть рабочий чат</a>.</p>
  <form id="chat-callback-form" class="chat-create-form ym-disable-submit" method="post">
   <div class="chat-create-fields" role="region" aria-label="Поля заявки на звонок" tabindex="0">
    <div class="chat-contacts">
     <label>Телефон<input name="phone" type="tel" autocomplete="tel" autofocus required maxlength="40" placeholder="+7 (___) ___-__-__"></label>
-    <label>Имя<input name="name" type="text" autocomplete="name" required maxlength="120" placeholder="Как к вам обращаться"></label>
+    <label>Имя<input name="name" type="text" autocomplete="name" required maxlength="120"></label>
    </div>
-   <label>Эл. почта (необязательно)<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="name@example.ru"></label>
+   <label>Почта (необязательно)<input name="email" type="email" autocomplete="email" maxlength="254"></label>
    <label>Услуга<select name="topic" required><option value="">Выберите услугу</option></select></label>
-   <label>Сообщение<textarea name="body" rows="4" maxlength="12000" required placeholder="Напишите, что обсудить по телефону"></textarea></label>
+   <label>Сообщение<textarea name="body" rows="4" maxlength="12000" required placeholder="Что обсудить во время звонка?"></textarea></label>
   </div>
   <div class="chat-create-submit">
    <div class="request-consent">
-     <input id="chat-callback-consent" name="consent_version" type="checkbox" value="2026-12-06-v3" required>
+     <input id="chat-callback-consent" name="consent_version" type="checkbox" value="2026-12-09" required>
      <div>
       <label for="chat-callback-consent">Даю согласие на обработку персональных данных для ответа на заявку.</label>
-      <div><a href="./docs/consent-2026-12-06-v3.html" target="_blank" rel="noopener">Прочитать согласие</a> · <a href="./docs/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></div>
+      <div><a href="./docs/consent-2026-12-09.html" target="_blank" rel="noopener">Прочитать согласие</a> · <a href="./docs/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></div>
      </div>
     </div>
    <button type="submit" class="button lime" id="chat-callback-send" disabled>Отправить заявку <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
@@ -3131,7 +3166,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
 <dialog id="brief" class="sheet brief-sheet" aria-labelledby="brief-title">
  <div class="sheet-copy">
   <button class="icon-button sheet-close" type="button" data-close aria-label="Закрыть заказ"><svg class="icon"><use href="#i-close"/></svg></button>
-  <h2 id="brief-title">Ваш заказ</h2><p>Добавьте позиции из каталога или опишите задачу. Точные параметры можно согласовать с менеджером.</p>
+   <h2 id="brief-title">Ваш заказ</h2><p>Добавьте товары или услуги. Если вы ещё выбираете, опишите задачу в комментарии.</p>
   <form id="brief-form">
    <div class="brief-lines" id="brief-lines"></div>
    <a href="#view=services&section=catalog" class="button outline" id="brief-add"><svg class="icon"><use href="#i-plus"/></svg> Добавить из каталога</a>
@@ -3139,7 +3174,7 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
     <div class="brief-fields">
      <label>Желаемый срок<input name="deadline" placeholder="Например, к 25 ноября" maxlength="70"></label>
      <label>Готовность макета<select name="artwork"><option value="">Пока не указано</option><option>Готовый макет</option><option>Нужна проверка макета</option><option>Нужно разработать макет</option></select></label>
-     <label>Как получить заказ<select name="delivery"><option value="">Пока не решил</option><option>Самовывоз</option><option>Доставка</option></select></label>
+      <label>Как получить заказ<select name="delivery"><option value="">Выберите способ</option><option>Самовывоз</option><option>Доставка</option></select></label>
     </div>
    </details>
    <label class="brief-comment">Комментарий<textarea name="notes" rows="2" placeholder="Например, нужно меню и наклейки для открытия кафе" maxlength="900"></textarea></label>
@@ -3156,20 +3191,25 @@ body[data-page="product"]:has(#product-request:not([hidden])) .footer {
 <script type="application/json" id="services-data">
 {"groups":[{"id":"print","title":"Полиграфия","url":null,"status":200,"items":[{"id":"vizitki","title":"Визитки","url":null,"icon":null,"status":200,"heading":"Визитки","img":"./media/services/vizitki.jpg"},{"id":"leaflets","title":"Листовки","url":null,"icon":null,"status":200,"heading":"Листовки","img":"./media/services/leaflets.jpg"},{"id":"brochures","title":"Буклеты","url":null,"icon":null,"status":200,"heading":"Буклеты","img":"./media/services/brochures.jpg"},{"id":"catalog","title":"Каталоги","url":null,"icon":null,"status":200,"heading":"Каталоги","img":"./media/services/catalog.jpg"},{"id":"forms","title":"Бланки","url":null,"icon":null,"status":200,"heading":"Бланки","img":"./media/services/forms.jpg"},{"id":"folders","title":"Папки","url":null,"icon":null,"status":200,"heading":"Папки","img":"./media/services/folders.jpg"},{"id":"notepads","title":"Блокноты","url":null,"icon":null,"status":200,"heading":"Блокноты","img":"./media/services/notepads.jpg"},{"id":"calendars","title":"Календари","url":null,"icon":null,"status":200,"heading":"Календари","img":"./media/services/calendars.jpg"},{"id":"cards","title":"Открытки","url":null,"icon":null,"status":200,"heading":"Открытки","img":"./media/services/cards.jpg"},{"id":"labels","title":"Этикетки","url":null,"icon":null,"status":200,"heading":"Этикетки","img":"./media/services/labels.jpg"},{"id":"envelopes","title":"Конверты","url":null,"icon":null,"status":200,"heading":"Конверты","img":"./media/services/envelopes.jpg"},{"id":"paperbags","title":"Бумажные пакеты","url":null,"icon":null,"status":200,"heading":"Бумажные пакеты","img":"./media/services/paperbags.jpg"},{"id":"tags","title":"Бирки","url":null,"icon":null,"status":200,"heading":"Бирки","img":"./media/services/tags.jpg"},{"id":"certificates","title":"Удостоверения","url":null,"icon":null,"status":200,"heading":"Удостоверения","img":"./media/services/certificates.jpg"},{"id":"registers","title":"Журналы отчетности","url":null,"icon":null,"status":200,"heading":"Журналы отчетности","img":"./media/services/registers.jpg"},{"id":"boxes","title":"Упаковка / коробки","url":null,"icon":null,"status":200,"heading":"Упаковка / коробки","img":"./media/services/boxes.jpg"}]},{"id":"large","title":"Широкоформатная печать","url":null,"status":200,"items":[{"id":"banners","title":"Баннеры","url":null,"icon":null,"status":200,"heading":"Баннеры","img":null},{"id":"posters","title":"Плакаты","url":null,"icon":null,"status":200,"heading":"Плакаты","img":null},{"id":"stickers","title":"Наклейки","url":null,"icon":null,"status":200,"heading":"Наклейки","img":null},{"id":"display","title":"Мобильные рекламные конструкции","url":null,"icon":null,"status":200,"heading":"Мобильные рекламные конструкции","img":null},{"id":"stands","title":"Стенды","url":null,"icon":null,"status":200,"heading":"Стенды","img":null},{"id":"signs","title":"Таблички","url":null,"icon":null,"status":200,"heading":"Таблички","img":null},{"id":"lightboxes","title":"Световые короба","url":null,"icon":null,"status":200,"heading":"Световые короба","img":null}]},{"id":"finish","title":"Дополнительные услуги","url":null,"status":200,"items":[{"id":"cut","title":"Контурная резка пленки","url":null,"icon":null,"status":200,"heading":"Контурная резка пленки","img":null},{"id":"apparel","title":"Нанесение на одежду","url":null,"icon":null,"status":200,"heading":"Нанесение на одежду","img":null},{"id":"emboss","title":"Тиснение","url":null,"icon":null,"status":200,"heading":"Тиснение","img":null},{"id":"engraving","title":"Гравировка и фрезеровка","url":null,"icon":null,"status":200,"heading":"Гравировка и фрезеровка","img":null}]},{"id":"service","title":"Сервисные услуги","url":null,"status":200,"items":[{"id":"delivery","title":"Доставка","url":null,"icon":null,"status":200,"heading":"Доставка","img":null},{"id":"install","title":"Монтаж и демонтаж","url":null,"icon":null,"status":200,"heading":"Монтаж и демонтаж","img":null}]},{"id":"solution","title":"Комплексные решения","url":null,"status":200,"items":[{"id":"industrial","title":"Производственная сфера","url":null,"icon":null,"status":200,"heading":"Комплексное решение для производственных предприятий и заводов","img":"./media/services/industrial.jpg"},{"id":"food","title":"Бары, рестораны, кафе","url":null,"icon":null,"status":200,"heading":"Бары, рестораны, кафе","img":null},{"id":"health","title":"Медицинские услуги","url":null,"icon":null,"status":200,"heading":"Медицинские услуги","img":null}]}]}
 </script>
-<script src="./chat-client.js?v=7f833f3986fb"></script>
+<script src="./chat-notifications.js?v=fa1efec6d8ca"></script>
+<script src="./chat-client.js?v=24ce664b0d13"></script>
 <script>'use strict';
 
 const Catalog=(()=>{
  const groupVisuals={
-  print:{name:'Полиграфия и упаковка',short:'Полиграфия и упаковка',icon:'file',line:'От визитки до коробки',color:'#eaf0de'},
-  large:{name:'Рекламная печать',short:'Рекламная печать',icon:'panels',line:'Вывески, баннеры и оформление',color:'#e8ede4'},
+  print:{icon:'file',line:'Визитки, каталоги, этикетки и упаковка',color:'#eaf0de'},
+  large:{icon:'panels',line:'Баннеры, плакаты, наклейки и стенды',color:'#e8ede4'},
   gift:{name:'Сувениры с логотипом',short:'Сувениры и подарки',icon:'gift',line:'Подарки, мерч и промопродукция',color:'#f0ece0'},
-  finish:{name:'Нанесение и отделка',short:'Нанесение и отделка',icon:'layers',line:'Резка, тиснение, гравировка',color:'#e7ece3'},
-  service:{name:'Дизайн, доставка и монтаж',short:'Дизайн и сервис',icon:'layers',line:'От макета до монтажа',color:'#e9ebe3'},
-  solution:{name:'Решения для бизнеса',short:'Решения для бизнеса',icon:'grid',line:'Несколько позиций в одном заказе',color:'#ebece0'},
+  finish:{icon:'layers',line:'Резка, тиснение и гравировка',color:'#e7ece3'},
+  service:{name:'Дизайн, доставка и монтаж',icon:'layers',line:'Макеты и установка рекламных конструкций',color:'#e9ebe3'},
+  solution:{name:'Печать для бизнеса',icon:'grid',line:'Для производств, кафе и клиник',color:'#ebece0'},
  };
  const sources=JSON.parse(document.getElementById('services-data').textContent).groups;
- const groups=Object.fromEntries(sources.map(({id,title})=>[id,{...groupVisuals[id],name:title,short:title}]));
+ const groups=Object.fromEntries(sources.map(({id,title})=>{
+  const visual=groupVisuals[id];
+  const name=visual.name||title;
+  return [id,{...visual,name,short:name,searchName:title}];
+ }));
  groups.gift=groupVisuals.gift;
  const serviceGroupIds=sources.map(group=>group.id);
  const common={
@@ -3239,7 +3279,7 @@ const Catalog=(()=>{
   const stem=t=>t.length>5?t.slice(0,-1):t;
   return items.map((i,index)=>{
    if(cat!=='all'&&i.cat!==cat)return null;
-   const title=normalize(i.title),tags=normalize(i.tags),hay=words(title+' '+tags+' '+groups[i.cat].name);
+   const title=normalize(i.title),tags=normalize(i.tags),hay=words(title+' '+tags+' '+groups[i.cat].searchName);
    if(tokens.some(t=>!hay.some(w=>w.includes(t)||(t.length>=5&&w.length>=5&&w.startsWith(stem(t))))))return null;
    const rank=(phrase&&(title.includes(phrase)||tags.includes(phrase))?24:0)+tokens.reduce((s,t)=>s+(title.includes(t)?7:tags.includes(t)?3:1),0);
    return {i,rank,index};
@@ -3509,8 +3549,8 @@ function updateGiftFilterControls(route, items, hasFilters, invalidPrice) {
  const sizeNote = q('#gifts-size-note');
  const missingInScope = items.length && !items.some(item => item.sizes.length || item.dimensionLabel);
  sizeNote.hidden = !missingInScope && !route.size && !route.dimensions;
- sizeNote.textContent = missingInScope ? 'В этой категории в локальном каталоге нет данных о размерах.'
-  : 'При фильтрации по размеру учитываются карточки, где он указан.';
+  sizeNote.textContent = missingInScope ? 'В этой категории размеры не указаны.'
+   : 'Фильтр показывает только товары с указанным размером.';
  for (const input of [giftsMin, giftsMax]) {
   if (invalidPrice) input.setAttribute('aria-invalid','true');
   else input.removeAttribute('aria-invalid');
@@ -3980,7 +4020,7 @@ function renderGifts(params) {
  const route = readGiftsRoute(params);
  const category = giftsParents.get(route.category);
  const sub = category?.children.find(child => child.id === route.sub);
- const title = sub?.title || category?.title || 'Каталог';
+  const title = sub?.title || category?.title || 'Каталог сувениров';
  q('#gifts-title').textContent = title;
  document.title = title + ' — Уральская типография';
  const hasFilters = route.min !== null || route.max !== null || Boolean(route.size || route.dimensions || route.sort);
@@ -3989,7 +4029,7 @@ function renderGifts(params) {
 
  const crumbs = q('#gifts-crumbs');
  crumbs.replaceChildren();
- if (category) crumbs.append(giftsLink('Каталог', {...route,category:null,sub:null,product:null}, 'small-link'));
+  if (category) crumbs.append(giftsLink('Сувениры', {...route,category:null,sub:null,product:null}, 'small-link'));
  if (sub) crumbs.append(giftsLink(category.title, {...route,sub:null,product:null}, 'small-link'));
  if (category) crumbs.append(giftsNode('span', '', title));
  crumbs.hidden = !category;
@@ -4038,7 +4078,7 @@ function renderGifts(params) {
  offerGiftSuggestions(matches, route);
  q('#gifts-count').textContent = matches.length ? 'Позиций: ' + giftsNumber.format(matches.length) : '';
  q('#gifts-empty').hidden = matches.length > 0;
- q('#gifts-empty-text').textContent = invalidPrice ? 'Проверьте диапазон цены.' : active ? 'Товары не найдены. Измените запрос или параметры.' : 'В этой категории пока нет товаров.';
+  q('#gifts-empty-text').textContent = invalidPrice ? 'Проверьте диапазон цены.' : active ? 'Товары не найдены. Измените запрос или настройки фильтра.' : 'В этой категории пока нет товаров.';
  q('#gifts-price-note').hidden = !matches.some(item => item.price > 0);
  const queryKey = giftsHash({...route,product:null});
  if (renderedGiftQuery !== queryKey) {
@@ -4192,7 +4232,7 @@ function showStandaloneView() {
   const legacyOrder = requested === 'order';
   const target = legacyOrder ? 'index' : detailItem ? 'product' : requested === 'product' ? 'gifts' : requested;
   const previous = document.body.dataset.page;
-  const supported = ['index', 'services', 'gifts', 'design', 'contacts', 'product'];
+  const supported = ['index', 'services', 'gifts', 'design', 'contacts', 'documents', 'product'];
   let view = supported.includes(target) ? target : previous;
   if (!hash || hash === 'top') view = 'index';
   if (view === 'product' && !detailItem) view = current?.supplierId ? 'gifts' : 'services';
@@ -4443,7 +4483,7 @@ function giftBreadcrumbScope(item, route) {
 function renderProductBreadcrumbs(item, giftRoute) {
   const trail = [['Главная', '#top']];
   if (giftRoute) {
-    trail.push(['Каталог', giftsHash()]);
+    trail.push(['Сувениры', giftsHash()]);
     const { category, subcategory } = giftBreadcrumbScope(item, giftRoute);
     if (category) trail.push([category.title, giftsHash({ category: category.id })]);
     if (subcategory) trail.push([subcategory.title, giftsHash({ category: category.id, sub: subcategory.id })]);
@@ -4563,8 +4603,8 @@ q('#product-order').addEventListener('click', () => {
   if (!current) return;
   const title = orderItemTitle(current);
   const draft = current.supplierId && current.price > 0
-    ? 'Здравствуйте! Хочу обсудить заказ позиции «' + title + '». '
-    : 'Здравствуйте! Хочу узнать стоимость и сроки по позиции «' + title + '». ';
+    ? `Хочу обсудить заказ.\n${title}`
+    : `Подскажите цену и сроки.\n${title}`;
   openChat(title, draft, true);
 });
 
@@ -4615,6 +4655,7 @@ function renderProduct(item, details, modelDescription, waiting = false) {
   const isGift = Boolean(item.supplierId);
   document.title = `${item.title} — Уральская типография`;
   product.dataset.kind = isGift ? 'gift' : 'service';
+  q('#product-recommendations-title').textContent = isGift ? 'Похожие товары' : 'Сувениры из каталога';
   window.UralPrintChat.setProductRequest?.(current?.id, current ? orderItemTitle(current) : '');
   const photos = isGift ? [...new Set(item.images.map(giftDisplayPhoto).filter(Boolean))] : [asset(item)].filter(Boolean);
   if (productPhotoViewer.open) {
@@ -5109,7 +5150,7 @@ function savedOrderItemTitle(line) {
 function renderBrief(){
  const wrap=q('#brief-lines');wrap.replaceChildren();
  if(!orderLines.length){
-  const p=document.createElement('p');p.className='brief-empty';p.textContent='Позиций пока нет. Можно добавить их или оставить только комментарий.';wrap.append(p);return;
+   const p=document.createElement('p');p.className='brief-empty';p.textContent='Заказ пока пуст.';wrap.append(p);return;
  }
  orderLines.forEach((line,index)=>{
   const row=document.createElement('div');row.className='brief-line';
@@ -5167,7 +5208,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.conta
 qa('dialog').forEach(d=>{
  qa('[data-close]',d).forEach(b=>b.addEventListener('click',()=>d.close()));
  let pressedOutside=false;
- d.addEventListener('pointerdown',e=>{pressedOutside=e.target===d;});
+ d.addEventListener('pointerdown',e=>{pressedOutside=d.matches(':modal')&&e.target===d;});
  d.addEventListener('click',e=>{if(pressedOutside&&e.target===d)d.close();pressedOutside=false;});
 });
 

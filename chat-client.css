@@ -1,7 +1,53 @@
+:root {
+  --chat-dock-width: clamp(340px, 31vw, 390px);
+  --chat-dock-right: max(16px, env(safe-area-inset-right));
+  --chat-dock-bottom: max(16px, env(safe-area-inset-bottom));
+  --chat-dock-height: min(580px, 68dvh, calc(100dvh - var(--chat-dock-bottom) - 12px));
+  --chat-dock-cover: calc(var(--chat-dock-height) + var(--chat-dock-bottom));
+}
+
 #chat-panel {
-  width: clamp(294px, 56vw, 488px);
-  height: min(max(80dvh, min(506.25px, calc(100dvh - 32px))), 862.5px);
-  max-height: calc(100dvh - 32px - env(safe-area-inset-bottom));
+  position: fixed;
+  z-index: 10;
+  inset: auto var(--chat-dock-right) var(--chat-dock-bottom) auto;
+  width: var(--chat-dock-width);
+  height: var(--chat-dock-height);
+  max-height: none;
+  margin: 0;
+}
+
+body:has(#chat-panel[open]) .chat-launch {
+  visibility: hidden;
+}
+
+@media (min-width: 1280px) {
+  body:has(#chat-panel[open]:not(:modal)) {
+    padding-inline-end: calc(var(--chat-dock-width) + var(--chat-dock-right) + 12px);
+  }
+
+  body:has(#chat-panel[open]:not(:modal)) .order-tray {
+    right: calc(var(--chat-dock-width) + var(--chat-dock-right) + 12px);
+    bottom: var(--chat-dock-bottom);
+  }
+}
+
+@media (width < 1280px) {
+  html:has(#chat-panel[open]:not(:modal)) {
+    scroll-padding-bottom: calc(var(--chat-dock-cover) + 8px);
+  }
+
+  body:has(#chat-panel[open]:not(:modal)) {
+    padding-bottom: var(--chat-dock-cover);
+  }
+
+  body:has(#chat-panel[open]:not(:modal)) .order-tray {
+    bottom: calc(var(--chat-dock-cover) + 8px);
+  }
+
+  body:has(#chat-panel[open]:not(:modal)) #site-cookie-settings {
+    bottom: calc(var(--chat-dock-cover) + 8px);
+    max-height: calc(100dvh - var(--chat-dock-cover) - 24px);
+  }
 }
 
 #chat-callback-dialog {
@@ -352,10 +398,6 @@
   :is(#chat-panel, #chat-callback-dialog) .chat-contacts {
     grid-template-columns: 1fr;
   }
-
-  :is(#chat-panel, #chat-callback-dialog) :is(input, textarea, select) {
-    font-size: 16px;
-  }
 }
 
 @media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
@@ -368,16 +410,11 @@
   }
 
   #chat-panel {
-    position: fixed;
-    inset: 0 0 auto;
+    inset: auto 0 var(--chat-keyboard-inset, 0px);
     width: 100%;
     max-width: none;
-    height: 100dvh;
     height: var(--chat-viewport-height, 100dvh);
-    max-height: none;
-    margin: 0;
-    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - var(--chat-keyboard-inset, 0px)));
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -391,20 +428,103 @@
   }
 
   #chat-panel .chat-head {
-    padding-top: calc(15px + env(safe-area-inset-top));
+    padding-block: calc(6px + env(safe-area-inset-top)) 6px;
+    padding-inline: calc(15px + env(safe-area-inset-left)) calc(15px + env(safe-area-inset-right));
   }
 
   #chat-panel .chat-head [data-close] {
     width: 44px;
     height: 44px;
+    color: #182416;
+    background: #f0f5e5;
+  }
+
+  #chat-panel .chat-head [data-close]:hover {
+    background: #dfeacd;
+  }
+
+  #chat-panel .chat-head [data-close] .icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  :is(#chat-panel, #chat-callback-dialog) :is(input, textarea, select) {
+    font-size: 16px;
   }
 
   #chat-panel .chat-create-form {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 218px;
+  }
+
+  #chat-panel .chat-create-submit {
+    gap: 6px 10px;
+    padding: 7px 12px;
+  }
+
+  #chat-create-send {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+
+  #chat-panel .chat-footer {
+    padding: 0 12px 6px;
+  }
+
+  #chat-panel .chat-footer .chat-link {
+    padding-block: 2px;
+  }
+
+  #chat-panel .chat-conversation {
+    min-height: 146px;
+  }
+
+  #chat-panel .chat-main {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
 
   #chat-panel .chat-create-fields {
     overflow-anchor: none;
+  }
+}
+
+@media (max-width: 360px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  #chat-panel .chat-create-form {
+    display: flex;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  #chat-panel .chat-create-fields {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  #chat-panel .chat-actions {
+    min-height: 0;
+    padding-block: 3px;
+  }
+
+  #chat-panel .chat-request {
+    padding-block: 5px;
+  }
+
+  #chat-panel .chat-conversation {
+    min-height: 112px;
+  }
+
+  #chat-panel .chat-reply-form {
+    padding-block: 4px;
+  }
+
+  #chat-panel .chat-reply-form textarea {
+    min-height: 44px;
+    height: 44px;
   }
 }
